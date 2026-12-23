@@ -96,3 +96,16 @@ Calls go one way: `main` → `redactor` → `detectors`. Nothing in `app/redacti
 ```
 
 Use only invented names, addresses and phone numbers in tests and examples.
+
+## Make a release
+
+Merge the changes into `main`, then tag `main` with the new version:
+
+```powershell
+git switch main
+git pull
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+GitHub runs the tests, builds the image and stores it as `ghcr.io/barnowlstudio/redaction-service:0.1.0`. A version is never replaced: a fix gets a new number.

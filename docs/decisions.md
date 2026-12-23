@@ -58,10 +58,10 @@ There is no login, so it runs on a private network only. Each project runs its *
 ## 6. CI and releases
 
 - **CI (built):** the tests run on every push to `main` or `dev` and on every pull request.
-- **Releases (to build, together with the Dockerfile):** CI builds a Docker image and stores it on GitHub with a version number, for example `ghcr.io/barnowlstudio/redaction-service:1.2.0`. **From the first release, also while there is only one project.**
+- **Releases (built, `release.yml`):** pushing a version tag on `main` runs the tests again, builds a Docker image, tries it, and stores it on GitHub with a version number, for example `ghcr.io/barnowlstudio/redaction-service:1.2.0`. **From the first release, also while there is only one project.**
   - **Why an image:** it runs on any host that runs Docker, not only on Railway.
   - **Why versions:** each project chooses when to upgrade. If every project deployed straight from `main`, one mistake would reach all of them at once.
-  - **A version never changes after release.** A fix gets a new number.
+  - **A version never changes after release.** A fix gets a new number. The workflow refuses a version that already exists.
 
 ## 7. To do
 
@@ -69,6 +69,6 @@ There is no login, so it runs on a private network only. Each project runs its *
 - [ ] Postcodes
 - [ ] Don't repeat the input in error messages: FastAPI does that by default, and it is personal data
 - [x] Dockerfile
-- [ ] Publish a versioned image to GitHub on every release
+- [x] Publish a versioned image to GitHub on every release
 - [ ] NER for names, companies and places; try Microsoft Presidio first. Check that the libraries support our Python version (3.14)
 - [ ] Update `phonenumbers` regularly: countries add new numbers
