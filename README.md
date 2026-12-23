@@ -32,7 +32,7 @@ You send one or more texts. You get back the same texts with placeholders, plus 
 | Type | Examples | Found by | Built |
 |---|---|---|---|
 | `EMAIL` | email addresses | regex | no |
-| `PHONE` | phone numbers | regex | no |
+| `PHONE` | phone numbers | regex and a phone number library | no |
 | `ADDRESS` | postcodes | regex | no |
 | `ADDRESS` | streets, towns | NER | no |
 | `PERSON` | names of people | NER | no |
@@ -76,6 +76,7 @@ Then open http://127.0.0.1:8000/docs to try it in the browser.
 | `app/redactor.py` | Combines what the detectors found and puts in the placeholders |
 | `app/detectors/` | Find personal data in a text: one file per method (regex, NER) |
 | `tests/` | The tests |
+| `docs/decisions.md` | What was decided and why, and what still has to be built |
 
 Calls go one way: `main` → `redactor` → `detectors`.
 
