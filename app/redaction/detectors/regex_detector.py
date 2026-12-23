@@ -2,7 +2,7 @@ import re
 
 from phonenumbers import PhoneNumberMatcher
 
-from app.pii_match import PiiMatch
+from app.redaction.pii_match import PiiMatch
 
 # The countries whose local phone numbers we recognise. Numbers with a country code (+47 ...) are found for
 # every country, also those not listed here. Norway is left out on purpose: its rules match about half of all
@@ -53,8 +53,9 @@ PHONE = re.compile(
 )
 
 
-def detect(text: str) -> list[PiiMatch]:
-    """Find emails and phone numbers. The same phone number can be reported more than once."""
+def find_emails_and_phones(text: str) -> list[PiiMatch]:
+    """Finds where the emails and phone numbers are; it changes nothing in the text itself. Names are not covered.
+    The same phone number can be reported more than once."""
     matches = []
 
     for found in EMAIL.finditer(text):

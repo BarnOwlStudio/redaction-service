@@ -2,7 +2,7 @@
 
 A small web service that replaces personal data in text with placeholders, so the text can be sent to a third party (such as an AI provider) without the personal data in it.
 
-> **Status: in development.** It does not redact anything yet. Do not use it with real personal data.
+> **Early version: only emails and phone numbers are redacted, not names, companies or addresses.** Do not rely on it for real personal data yet.
 
 ## How it works
 
@@ -31,8 +31,8 @@ You send one or more texts. You get back the same texts with placeholders, plus 
 
 | Type | Examples | Found by | Built |
 |---|---|---|---|
-| `EMAIL` | email addresses | regex | no |
-| `PHONE` | phone numbers | regex and a phone number library | no |
+| `EMAIL` | email addresses | regex | yes |
+| `PHONE` | phone numbers | regex and a phone number library | yes |
 | `ADDRESS` | postcodes | regex | no |
 | `ADDRESS` | streets, towns | NER | no |
 | `PERSON` | names of people | NER | no |
@@ -67,18 +67,27 @@ Start the service:
 
 Then open http://127.0.0.1:8000/docs to try it in the browser.
 
+## Run it with Docker
+
+```powershell
+docker build -t redaction-service .
+docker run --rm -p 127.0.0.1:8000:8000 redaction-service
+```
+
+It listens on port 8000, or on the port in the environment variable `PORT`.
+
 ## Project structure
 
 | Path | What it does |
 |---|---|
 | `app/main.py` | The web endpoint |
 | `app/schemas.py` | The request and response |
-| `app/redactor.py` | Combines what the detectors found and puts in the placeholders |
-| `app/detectors/` | Find personal data in a text: one file per method (regex, NER) |
+| `app/redaction/redactor.py` | Combines what the detectors found and puts in the placeholders |
+| `app/redaction/detectors/` | Find personal data in a text: one file per method (regex, NER) |
 | `tests/` | The tests |
 | `docs/decisions.md` | What was decided and why, and what still has to be built |
 
-Calls go one way: `main` → `redactor` → `detectors`.
+Calls go one way: `main` → `redactor` → `detectors`. Nothing in `app/redaction/` imports from outside that folder, so the redaction does not depend on the API.
 
 ## Tests
 
@@ -87,3 +96,22 @@ Calls go one way: `main` → `redactor` → `detectors`.
 ```
 
 Use only invented names, addresses and phone numbers in tests and examples.
+
+## Make a release
+
+Merge the changes into `main`, then tag `main` with the new version:
+
+```powershell
+git switch main
+git pull
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+GitHub runs the tests, builds the image and stores it as `ghcr.io/barnowlstudio/redaction-service:0.1.0`. A version is never replaced: a fix gets a new number.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md): you may read, use and change it for any noncommercial purpose, without any warranty.
+
+Commercial use is not allowed, and that includes using it as a part of a paid product or service. Want to use it commercially? Open an issue to ask for permission.
