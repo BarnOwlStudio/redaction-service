@@ -2,7 +2,7 @@
 
 A small web service that replaces personal data in text with placeholders, so the text can be sent to a third party (such as an AI provider) without the personal data in it.
 
-> **Status: in development.** It does not redact anything yet. Do not use it with real personal data.
+> **Early version: only emails and phone numbers are redacted, not names, companies or addresses.** Do not rely on it for real personal data yet.
 
 ## How it works
 
@@ -109,3 +109,9 @@ git push origin v0.1.0
 ```
 
 GitHub runs the tests, builds the image and stores it as `ghcr.io/barnowlstudio/redaction-service:0.1.0`. A version is never replaced: a fix gets a new number.
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE.md): you may read, use and change it for any noncommercial purpose, without any warranty.
+
+Commercial use is not allowed, and that includes using it as a part of a paid product or service. Want to use it commercially? Open an issue to ask for permission.
