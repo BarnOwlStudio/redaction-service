@@ -1,6 +1,6 @@
-from app.pii_match import PiiMatch
-from app.redaction_result import RedactionResult
-from app.detectors.regex_detector import find_emails_and_phones
+from app.redaction.pii_match import PiiMatch
+from app.redaction.redaction_result import RedactionResult
+from app.redaction.detectors.regex_detector import find_emails_and_phones
 
 def redact(texts: list[str]) -> RedactionResult:
     """Takes unredacted texts and returns them redacted, together with the mapping to restore them.

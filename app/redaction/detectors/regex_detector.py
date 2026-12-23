@@ -2,7 +2,7 @@ import re
 
 from phonenumbers import PhoneNumberMatcher
 
-from app.pii_match import PiiMatch
+from app.redaction.pii_match import PiiMatch
 
 # The countries whose local phone numbers we recognise. Numbers with a country code (+47 ...) are found for
 # every country, also those not listed here. Norway is left out on purpose: its rules match about half of all

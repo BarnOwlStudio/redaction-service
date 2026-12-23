@@ -73,12 +73,12 @@ Then open http://127.0.0.1:8000/docs to try it in the browser.
 |---|---|
 | `app/main.py` | The web endpoint |
 | `app/schemas.py` | The request and response |
-| `app/redactor.py` | Combines what the detectors found and puts in the placeholders |
-| `app/detectors/` | Find personal data in a text: one file per method (regex, NER) |
+| `app/redaction/redactor.py` | Combines what the detectors found and puts in the placeholders |
+| `app/redaction/detectors/` | Find personal data in a text: one file per method (regex, NER) |
 | `tests/` | The tests |
 | `docs/decisions.md` | What was decided and why, and what still has to be built |
 
-Calls go one way: `main` → `redactor` → `detectors`.
+Calls go one way: `main` → `redactor` → `detectors`. Nothing in `app/redaction/` imports from outside that folder, so the redaction does not depend on the API.
 
 ## Tests
 

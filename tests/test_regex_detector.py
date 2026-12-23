@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from app.detectors.regex_detector import find_emails_and_phones
+from app.redaction.detectors.regex_detector import find_emails_and_phones
 
 
 def found_in(text: str) -> list[tuple[str, str]]:

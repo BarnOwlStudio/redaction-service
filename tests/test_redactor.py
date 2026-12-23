@@ -1,7 +1,7 @@
 import pytest
 
-from app.pii_match import PiiMatch
-from app.redactor import Placeholders, merge_overlaps, redact
+from app.redaction.pii_match import PiiMatch
+from app.redaction.redactor import Placeholders, merge_overlaps, redact
 
 
 def phone(start: int, end: int) -> PiiMatch:

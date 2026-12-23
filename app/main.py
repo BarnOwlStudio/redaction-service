@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from app.schemas import RedactionRequest, RedactionResponse
-from app.redactor import redact
+from app.redaction.redactor import redact
 
 app = FastAPI()
 
