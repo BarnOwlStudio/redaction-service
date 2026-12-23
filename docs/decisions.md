@@ -65,7 +65,7 @@ There is no login, so it runs on a private network only. Each project runs its *
 
 ## 7. To do
 
-- [ ] Merge overlapping matches, placeholders and the mapping (`app/redactor.py`)
+- [x] Merge overlapping matches, placeholders and the mapping (`app/redactor.py`)
 - [ ] Postcodes
 - [ ] Don't repeat the input in error messages: FastAPI does that by default, and it is personal data
 - [ ] Dockerfile

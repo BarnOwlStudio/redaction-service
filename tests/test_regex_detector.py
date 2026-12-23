@@ -2,12 +2,12 @@ from datetime import date, timedelta
 
 import pytest
 
-from app.detectors.regex_detector import detect
+from app.detectors.regex_detector import find_emails_and_phones
 
 
 def found_in(text: str) -> list[tuple[str, str]]:
-    """What detect finds, as (type, the text at those positions)."""
-    return [(match.type, text[match.start:match.end]) for match in detect(text)]
+    """What find_emails_and_phones finds, as (type, the text at those positions)."""
+    return [(match.type, text[match.start:match.end]) for match in find_emails_and_phones(text)]
 
 
 @pytest.mark.parametrize(
@@ -36,7 +36,7 @@ def test_finds_every_email_in_order():
 
 @pytest.mark.parametrize("text", ["", "no email here", "3 samples @ 10 euros", "kev@", "@example.com"])
 def test_finds_nothing_without_an_email(text):
-    assert detect(text) == []
+    assert find_emails_and_phones(text) == []
 
 
 @pytest.mark.parametrize(
@@ -94,7 +94,7 @@ def test_finds_a_phone_number(text, phone):
     ],
 )
 def test_leaves_dates_and_amounts_alone(text):
-    assert detect(text) == []
+    assert find_emails_and_phones(text) == []
 
 
 def test_finds_an_email_and_a_phone_number_in_one_text():
@@ -129,4 +129,4 @@ def test_never_hides_a_date(date_format):
     days = [date(2026, 1, 1) + timedelta(days=day) for day in range(365)]
     texts = [f"Meeting on {day.strftime(date_format)} at the office" for day in days]
 
-    assert [text for text in texts if detect(text)] == []
+    assert [text for text in texts if find_emails_and_phones(text)] == []

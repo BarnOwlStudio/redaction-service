@@ -31,8 +31,8 @@ You send one or more texts. You get back the same texts with placeholders, plus 
 
 | Type | Examples | Found by | Built |
 |---|---|---|---|
-| `EMAIL` | email addresses | regex | no |
-| `PHONE` | phone numbers | regex and a phone number library | no |
+| `EMAIL` | email addresses | regex | yes |
+| `PHONE` | phone numbers | regex and a phone number library | yes |
 | `ADDRESS` | postcodes | regex | no |
 | `ADDRESS` | streets, towns | NER | no |
 | `PERSON` | names of people | NER | no |
