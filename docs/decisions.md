@@ -68,7 +68,7 @@ There is no login, so it runs on a private network only. Each project runs its *
 - [x] Merge overlapping matches, placeholders and the mapping (`app/redaction/redactor.py`)
 - [ ] Postcodes
 - [ ] Don't repeat the input in error messages: FastAPI does that by default, and it is personal data
-- [ ] Dockerfile
+- [x] Dockerfile
 - [ ] Publish a versioned image to GitHub on every release
 - [ ] NER for names, companies and places; try Microsoft Presidio first. Check that the libraries support our Python version (3.14)
 - [ ] Update `phonenumbers` regularly: countries add new numbers

@@ -67,6 +67,15 @@ Start the service:
 
 Then open http://127.0.0.1:8000/docs to try it in the browser.
 
+## Run it with Docker
+
+```powershell
+docker build -t redaction-service .
+docker run --rm -p 127.0.0.1:8000:8000 redaction-service
+```
+
+It listens on port 8000, or on the port in the environment variable `PORT`.
+
 ## Project structure
 
 | Path | What it does |
