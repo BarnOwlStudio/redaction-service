@@ -1,0 +1,23 @@
+# Virtual environment: everyone creates their own (see README)
+.venv/
+
+# Python and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Real documents never belong in this repo: put them here if you must have one locally
+private/

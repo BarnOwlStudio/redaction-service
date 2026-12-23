@@ -1,0 +1,88 @@
+# Redaction Service
+
+A small web service that replaces personal data in text with placeholders, so the text can be sent to a third party (such as an AI provider) without the personal data in it.
+
+> **Status: in development.** It does not redact anything yet. Do not use it with real personal data.
+
+## How it works
+
+You send one or more texts. You get back the same texts with placeholders, plus a mapping from each placeholder to the original.
+
+`POST /v1/redact`
+
+```json
+{ "texts": ["Call Gary Mason on 01632 960918"] }
+```
+
+```json
+{
+  "texts": ["Call [PERSON_1] on [PHONE_1]"],
+  "mapping": {
+    "[PERSON_1]": "Gary Mason",
+    "[PHONE_1]": "01632 960918"
+  }
+}
+```
+
+- All texts in one request share the same placeholders: the same name gets the same placeholder everywhere.
+- To put the originals back later, use the mapping. The service does not do this for you, because each application decides for itself what may come back.
+
+## What it redacts
+
+| Type | Examples | Found by | Built |
+|---|---|---|---|
+| `EMAIL` | email addresses | regex | no |
+| `PHONE` | phone numbers | regex | no |
+| `ADDRESS` | postcodes | regex | no |
+| `ADDRESS` | streets, towns | NER | no |
+| `PERSON` | names of people | NER | no |
+| `COMPANY` | names of companies | NER | no |
+
+NER (Named Entity Recognition) is a language model that marks which words in a text are names. Target languages: English and Polish.
+
+## Privacy rules
+
+- **Nothing is stored, and no text is ever logged.** Not the input, not the result, not the mapping.
+- **The mapping is personal data.** Never send it to a third party together with the redacted text, and don't keep it longer than you need it.
+- **If a request fails, do not send the original text instead.** Treat it as "not safe to send".
+- **Redaction is not perfect.** Names can be missed. Decide whether that risk is acceptable before using it with real data.
+- **The service has no login.** Run it on a private network, never open to the internet.
+
+## Run it locally
+
+You need Python 3. The commands are for Windows PowerShell; on macOS and Linux, use `.venv/bin/` instead of `.venv\Scripts\`.
+
+Create the virtual environment and install the libraries:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+Start the service:
+
+```powershell
+.venv\Scripts\fastapi dev app/main.py
+```
+
+Then open http://127.0.0.1:8000/docs to try it in the browser.
+
+## Project structure
+
+| Path | What it does |
+|---|---|
+| `app/main.py` | The web endpoint |
+| `app/schemas.py` | The request and response |
+| `app/redactor.py` | Combines what the detectors found and puts in the placeholders |
+| `app/detectors/` | Find personal data in a text: one file per method (regex, NER) |
+| `tests/` | The tests |
+
+Calls go one way: `main` → `redactor` → `detectors`.
+
+## Tests
+
+```powershell
+.venv\Scripts\python -m pytest
+```
+
+Use only invented names, addresses and phone numbers in tests and examples.
