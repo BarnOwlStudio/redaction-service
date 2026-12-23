@@ -57,7 +57,7 @@ There is no login, so it runs on a private network only. Each project runs its *
 
 ## 6. CI and releases
 
-- **CI (built):** the tests run on every push to `main` and on every pull request.
+- **CI (built):** the tests run on every push to `main` or `dev` and on every pull request.
 - **Releases (to build, together with the Dockerfile):** CI builds a Docker image and stores it on GitHub with a version number, for example `ghcr.io/barnowlstudio/redaction-service:1.2.0`. **From the first release, also while there is only one project.**
   - **Why an image:** it runs on any host that runs Docker, not only on Railway.
   - **Why versions:** each project chooses when to upgrade. If every project deployed straight from `main`, one mistake would reach all of them at once.
