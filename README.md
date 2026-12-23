@@ -99,16 +99,17 @@ Use only invented names, addresses and phone numbers in tests and examples.
 
 ## Make a release
 
-Merge the changes into `main`, then tag `main` with the new version:
+Merge a pull request into `main`. GitHub then runs the tests, builds the image, and stores it as `ghcr.io/barnowlstudio/redaction-service:<version>`.
 
-```powershell
-git switch main
-git pull
-git tag v0.1.0
-git push origin v0.1.0
-```
+The version goes up by itself. For a bigger step, put a label on the pull request **before you merge it**:
 
-GitHub runs the tests, builds the image and stores it as `ghcr.io/barnowlstudio/redaction-service:0.1.0`. A version is never replaced: a fix gets a new number.
+| Label | Use it for | After `v0.1.0` comes |
+|---|---|---|
+| none | a fix | `v0.1.1` |
+| `minor` | something new | `v0.2.0` |
+| `major` | a change that breaks the projects that use it | `v1.0.0` |
+
+Nothing is released if the image would stay the same, for example when only the docs or the tests changed. A version is never replaced: a fix gets a new number.
 
 ## License
 
