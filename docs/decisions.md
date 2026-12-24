@@ -2,7 +2,7 @@
 
 What was decided, why, and what still has to be built. How to use the service is in the [README](../README.md).
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 
 ## 1. One service does all the redacting
 
@@ -51,11 +51,20 @@ Two detectors, and anything either one finds is hidden:
 | Order numbers of 6 or 8 digits | 94 to 98% |
 | Order numbers of 10 digits | 0%: they look exactly like a phone number |
 
-## 5. Not a public service
+## 5. How names, companies and places are found
+
+**spaCy, with one model per language** (`en_core_web_lg`, `pl_core_news_lg` and `nl_core_news_lg`).
+
+- **Why not GLiNER:** it is more accurate on some documents, but took about a minute for a text of 57,000 characters; spaCy took 1.3 seconds. On real Polish council minutes the two were close.
+- **The service works out the language itself,** from all texts in a request together. The caller doesn't know it, and the wrong model is useless: the English one hid 382 words by mistake in our Polish test document.
+- **All models are in the image, and this service is GPL 3.0.** One requirements file, and the service starts without a download. The image is public and the Polish model is GPL 3.0, which did not fit our earlier noncommercial licence (PolyForm), so we changed ours. An application that only calls the service over HTTP is a separate program and keeps its own licence. To be confirmed by a lawyer.
+- **Known gaps,** on our two invented meeting notes: 33 of 37 names hidden in English, 32 of 37 in Polish. Dutch has not been measured. Mostly full addresses and some company names are missed. Rules and training come later.
+
+## 6. Not a public service
 
 There is no login, so it runs on a private network only. Each project runs its **own copy** next to its own application: private networks usually stop at the project, and data from different projects stays apart.
 
-## 6. CI and releases
+## 7. CI and releases
 
 - **CI (built):** the tests run on every push to `main` or `dev` and on every pull request.
 - **Releases (built, `release.yml`):** merging a pull request into `main` runs the tests again, builds a Docker image, tries it, and stores it on GitHub with a version number, for example `ghcr.io/barnowlstudio/redaction-service:1.2.0`. **From the first release, also while there is only one project.**
@@ -64,12 +73,13 @@ There is no login, so it runs on a private network only. Each project runs its *
   - **Why automatic:** publishing changes nothing for the projects, because each one chooses its own version. The last number goes up by itself; the labels `minor` and `major` on the pull request make a bigger step.
   - **A version never changes after release.** A fix gets a new number. The workflow refuses a version that already exists.
 
-## 7. To do
+## 8. To do
 
 - [x] Merge overlapping matches, placeholders and the mapping (`app/redaction/redactor.py`)
 - [ ] Postcodes
 - [ ] Don't repeat the input in error messages: FastAPI does that by default, and it is personal data
 - [x] Dockerfile
 - [x] Publish a versioned image to GitHub on every release
-- [ ] NER for names, companies and places; try Microsoft Presidio first. Check that the libraries support our Python version (3.14)
+- [x] NER for names, companies and places with spaCy
+- [ ] Rules for what spaCy misses: addresses, company endings (`Ltd`, `Sp. z o.o.`), a name found once is hidden everywhere
 - [ ] Update `phonenumbers` regularly: countries add new numbers

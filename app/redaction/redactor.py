@@ -1,6 +1,7 @@
 from app.redaction.pii_match import PiiMatch
 from app.redaction.redaction_result import RedactionResult
 from app.redaction.detectors.regex_detector import find_emails_and_phones
+from app.redaction.detectors.name_detector import detect_language, find_names
 
 def redact(texts: list[str]) -> RedactionResult:
     """Takes unredacted texts and returns them redacted, together with the mapping to restore them.
@@ -9,13 +10,18 @@ def redact(texts: list[str]) -> RedactionResult:
     placeholders = Placeholders()
     redacted = []
 
+    language = detect_language(texts)
+
     for text in texts:
 
         # Finds emails and phone numbers, returns their position.
-        matches = merge_overlaps(find_emails_and_phones(text))
+        contacts = find_emails_and_phones(text)
 
         # Finds names, people and businesses, returns their position.
-        # TODO: Implement the method to find names and plug it in here.
+        names = find_names(text, language)
+
+        # Merges all overlaps in the matches, if there are any.
+        matches = merge_overlaps(contacts + names)
 
         new_text = ""
         position = 0
