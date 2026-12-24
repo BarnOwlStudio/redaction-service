@@ -61,9 +61,9 @@ def test_a_text_inside_another_text_is_still_new():
 
 
 def test_redact_replaces_the_matches_and_keeps_the_rest():
-    result = redact(["Call Kev on 07700 900412 or kev@example.com, before 15.10.2026."])
+    result = redact(["Call the builder on 07700 900412 or kev@example.com, before 15.10.2026."])
 
-    assert result.texts == ["Call Kev on [PHONE_1] or [EMAIL_1], before 15.10.2026."]
+    assert result.texts == ["Call the builder on [PHONE_1] or [EMAIL_1], before 15.10.2026."]
     assert result.mapping == {"[PHONE_1]": "07700 900412", "[EMAIL_1]": "kev@example.com"}
 
 
@@ -92,7 +92,7 @@ def test_redact_leaves_texts_without_matches_alone(texts):
 
 
 def test_the_mapping_brings_the_original_back():
-    original = "Kev: 07700 900412\nAnna: +48 601 234 567, anna@example.com\n\nZażółć gęślą jaźń."
+    original = "builder: 07700 900412\noffice: +48 601 234 567, anna@example.com\n\nZażółć gęślą jaźń."
     result = redact([original])
     [redacted] = result.texts
 

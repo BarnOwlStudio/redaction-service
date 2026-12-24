@@ -1,0 +1,18 @@
+# For your own computer. spaCy may be blocked on Windows, but it always works in Docker.
+#   docker compose up service      starts the service on http://127.0.0.1:8000/docs, and restarts it when code changes
+#   docker compose run --rm test   runs the tests
+services:
+  service:
+    build: .
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir app
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes: &volumes
+      - ./app:/service/app:ro
+      - ./tests:/service/tests:ro
+
+  test:
+    build: .
+    command: python -m pytest -p no:cacheprovider
+    volumes: *volumes
+    profiles: [test]

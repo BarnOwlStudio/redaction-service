@@ -2,7 +2,7 @@
 
 A small web service that replaces personal data in text with placeholders, so the text can be sent to a third party (such as an AI provider) without the personal data in it.
 
-> **Early version: only emails and phone numbers are redacted, not names, companies or addresses.** Do not rely on it for real personal data yet.
+> **Early version: names, companies and addresses are regularly missed.** In our two invented test documents, about 1 in 8 stayed visible. Do not rely on it for real personal data yet.
 
 ## How it works
 
@@ -34,11 +34,11 @@ You send one or more texts. You get back the same texts with placeholders, plus 
 | `EMAIL` | email addresses | regex | yes |
 | `PHONE` | phone numbers | regex and a phone number library | yes |
 | `ADDRESS` | postcodes | regex | no |
-| `ADDRESS` | streets, towns | NER | no |
-| `PERSON` | names of people | NER | no |
-| `COMPANY` | names of companies | NER | no |
+| `ADDRESS` | towns, some streets | NER | yes |
+| `PERSON` | names of people | NER | yes |
+| `COMPANY` | names of companies | NER | yes |
 
-NER (Named Entity Recognition) is a language model that marks which words in a text are names. Target languages: English and Polish.
+NER (Named Entity Recognition) is a language model that marks which words in a text are names. Target languages: English, Polish and Dutch.
 
 ## Privacy rules
 
@@ -48,7 +48,23 @@ NER (Named Entity Recognition) is a language model that marks which words in a t
 - **Redaction is not perfect.** Names can be missed. Decide whether that risk is acceptable before using it with real data.
 - **The service has no login.** Run it on a private network, never open to the internet.
 
-## Run it locally
+## Run it with Docker
+
+This works on every computer. You need Docker Desktop (or Docker with Compose), and it has to be running.
+
+```powershell
+docker compose up service
+```
+
+Then open http://127.0.0.1:8000/docs to try it in the browser.
+
+The first time, it builds the image, which downloads the language models (about 1.5 GB). Changes in `app/` are picked up by themselves.
+
+The image itself listens on port 8000, or on the port in the environment variable `PORT`. It needs about 3 GB of memory: the three models alone take 2.3 GB.
+
+## Run it without Docker
+
+On Windows this may not work, see [Windows blocks spaCy](#windows-blocks-spacy).
 
 You need Python 3. The commands are for Windows PowerShell; on macOS and Linux, use `.venv/bin/` instead of `.venv\Scripts\`.
 
@@ -67,14 +83,17 @@ Start the service:
 
 Then open http://127.0.0.1:8000/docs to try it in the browser.
 
-## Run it with Docker
+### Windows blocks spaCy
 
-```powershell
-docker build -t redaction-service .
-docker run --rm -p 127.0.0.1:8000:8000 redaction-service
+Does the service or do the tests stop with this error?
+
+```text
+ImportError: DLL load failed while importing cymem: An Application Control policy has blocked this file.
 ```
 
-It listens on port 8000, or on the port in the environment variable `PORT`.
+Then Smart App Control is on. This part of Windows 11 blocks program files that are not signed and that it does not know. spaCy, the library that finds names, needs such files (`cymem` is the first one). Installing it again does not help, and Windows cannot make an exception for one file.
+
+**Solution: [run it with Docker](#run-it-with-docker), and the [tests](#tests) too.** The container runs Linux, so Windows does not check those files. You do not have to turn off Smart App Control.
 
 ## Project structure
 
@@ -92,7 +111,7 @@ Calls go one way: `main` → `redactor` → `detectors`. Nothing in `app/redacti
 ## Tests
 
 ```powershell
-.venv\Scripts\python -m pytest
+docker compose run --rm test
 ```
 
 Use only invented names, addresses and phone numbers in tests and examples.
@@ -111,8 +130,18 @@ The version goes up by itself. For a bigger step, put a label on the pull reques
 
 Nothing is released if the image would stay the same, for example when only the docs or the tests changed. A version is never replaced: a fix gets a new number.
 
+## Language models
+
+The image contains these models from [spaCy](https://github.com/explosion/spacy-models). They are not covered by the license of this project, but by their own:
+
+| Model | Language | License |
+|---|---|---|
+| [`en_core_web_lg`](https://github.com/explosion/spacy-models/releases/tag/en_core_web_lg-3.8.0) 3.8.0 | English | MIT |
+| [`pl_core_news_lg`](https://github.com/explosion/spacy-models/releases/tag/pl_core_news_lg-3.8.0) 3.8.0 | Polish | GNU GPL 3.0 |
+| [`nl_core_news_lg`](https://github.com/explosion/spacy-models/releases/tag/nl_core_news_lg-3.8.0) 3.8.0 | Dutch | CC BY-SA 4.0 |
+
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE.md): you may read, use and change it for any noncommercial purpose, without any warranty.
+Copyright 2026 BarnOwlStudio. Licensed under the [GNU General Public License, version 3](LICENSE) (GPL-3.0-only).
 
-Commercial use is not allowed, and that includes using it as a part of a paid product or service. Want to use it commercially? Open an issue to ask for permission.
+You may use, read, change and share it, also commercially. If you share it or your changed version, you have to do that under the same license and include the source code. There is no warranty.

@@ -13,6 +13,7 @@ on:
       - 'app/**'
       - requirements.txt
       - Dockerfile
+      - LICENSE
       - .dockerignore
 
 # One release at a time, so two merges can never pick the same version.
@@ -33,7 +34,7 @@ jobs:
   publish:
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     permissions:
       contents: write # to add the tag
       packages: write # to store the image on GitHub
@@ -98,14 +99,15 @@ jobs:
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "org.opencontainers.image.version=$VERSION" \
-            --label "org.opencontainers.image.licenses=PolyForm-Noncommercial-1.0.0" \
+            --label "org.opencontainers.image.licenses=GPL-3.0-only" \
             -t "$IMAGE:$VERSION" .
 
       # The tests ran without Docker, so check that the image itself starts and redacts.
+      # Starting takes a while: it loads the language models.
       - name: Try the image
         run: |
           docker run -d --name service -p 127.0.0.1:8000:8000 "$IMAGE:$VERSION"
-          answer=$(curl -sS --fail --retry 20 --retry-delay 1 --retry-all-errors \
+          answer=$(curl -sS --fail --retry 60 --retry-delay 3 --retry-all-errors \
             -H 'Content-Type: application/json' \
             -d '{"texts": ["Mail kev@example.com"]}' \
             http://127.0.0.1:8000/v1/redact) || { docker logs service; exit 1; }
