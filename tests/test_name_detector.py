@@ -1,0 +1,92 @@
+import pytest
+
+from app.redaction.detectors.name_detector import detect_language, find_names
+from app.redaction import redactor
+from app.redaction.redactor import redact
+
+ENGLISH = "Gary Mason from Juniper Interiors visited the house in Manchester on Monday."
+POLISH = "Tomasz Kowalski z firmy Budimex spotkał się z klientem w Krakowie w poniedziałek."
+DUTCH = "Jan de Vries woont in Utrecht en werkt sinds maandag voor Philips."
+
+
+def found(text: str, language: str) -> list[tuple[str, str]]:
+    """What was found, as (type, the words themselves): easier to read than positions."""
+    return [(match.type, text[match.start:match.end]) for match in find_names(text, language)]
+
+
+@pytest.mark.parametrize(
+    "texts, language",
+    [
+        pytest.param([ENGLISH], "en", id="English"),
+        pytest.param([POLISH], "pl", id="Polish"),
+        pytest.param(["Prosze o kontakt z klientem, to jest pilne i nie moze czekac."], "pl", id="Polish without accents"),
+        pytest.param(["The meeting with Agnieszka Wróblewicz is on Monday, and she will bring the plans."], "en",
+                     id="English with a Polish name"),
+        pytest.param([DUTCH], "nl", id="Dutch"),
+        pytest.param(["Elektryk", POLISH], "pl", id="all texts count together"),
+        pytest.param([], "en", id="no texts"),
+        pytest.param([""], "en", id="an empty text"),
+    ],
+)
+def test_detect_language(texts, language):
+    assert detect_language(texts) == language
+
+
+@pytest.mark.parametrize(
+    "text, language, expected",
+    [
+        pytest.param(ENGLISH, "en", ("PERSON", "Gary Mason"), id="English person"),
+        pytest.param(ENGLISH, "en", ("COMPANY", "Juniper Interiors"), id="English company"),
+        pytest.param(ENGLISH, "en", ("ADDRESS", "Manchester"), id="English place"),
+        pytest.param(POLISH, "pl", ("PERSON", "Tomasz Kowalski"), id="Polish person"),
+        pytest.param(POLISH, "pl", ("COMPANY", "Budimex"), id="Polish company"),
+        pytest.param(POLISH, "pl", ("ADDRESS", "Krakowie"), id="Polish place"),
+        pytest.param(DUTCH, "nl", ("PERSON", "Jan de Vries"), id="Dutch person"),
+        pytest.param(DUTCH, "nl", ("COMPANY", "Philips"), id="Dutch company"),
+        pytest.param(DUTCH, "nl", ("ADDRESS", "Utrecht"), id="Dutch place"),
+    ],
+)
+def test_find_names(text, language, expected):
+    assert expected in found(text, language)
+
+
+def test_dates_and_amounts_are_not_names():
+    # spaCy marks these too (DATE, MONEY), but whoever reads the redacted text needs them
+    assert found("The kitchen costs 500 dollars and must be ready on 15 October 2026.", "en") == []
+
+
+@pytest.mark.parametrize("language", ["en", "pl", "nl"])
+def test_an_empty_text_has_no_names(language):
+    assert find_names("", language) == []
+
+
+def test_positions_are_right_on_a_later_line():
+    text = "Notes\n\n" + ENGLISH
+
+    assert ("PERSON", "Gary Mason") in found(text, "en")
+
+
+def test_redact_hides_names_next_to_emails_and_phone_numbers():
+    result = redact([ENGLISH + " Call him on 07700 900412."])
+
+    assert result.texts == [
+        "[PERSON_1] from [COMPANY_1] visited the house in [ADDRESS_1] on Monday. Call him on [PHONE_1]."
+    ]
+    assert result.mapping["[PERSON_1]"] == "Gary Mason"
+
+
+def test_redact_picks_the_polish_model_by_itself():
+    [redacted] = redact([POLISH]).texts
+
+    assert "Kowalski" not in redacted
+    assert "Budimex" not in redacted
+
+
+def test_redact_uses_one_language_for_all_texts(monkeypatch):
+    # "Elektryk" alone is too short to recognise as Polish, but the other text makes it clear
+    languages = []
+    monkeypatch.setattr(redactor, "find_names", lambda text, language: languages.append(language) or [])
+
+    redact(["Elektryk", POLISH])
+
+    assert languages == ["pl", "pl"]

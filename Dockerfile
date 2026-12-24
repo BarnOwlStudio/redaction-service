@@ -11,6 +11,8 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Whoever gets the image must also get the license.
+COPY LICENSE .
 COPY app app
 
 # Not root: if someone breaks into the service, they are not root in the container.
