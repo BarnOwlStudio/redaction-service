@@ -1,13 +1,27 @@
+import re
+
 from app.redaction.pii_match import PiiMatch
 from app.redaction.redaction_result import RedactionResult
 from app.redaction.detectors.regex_detector import find_emails_and_phones
 from app.redaction.detectors.name_detector import detect_language, find_names
 
+# Every capital letter in Latin, Greek and Cyrillic, also with accents (Ó, Ł)
+CAPITALS = "".join(filter(str.isupper, map(chr, range(0x530))))
+
+# What placeholders look like: [PERSON_1]. Any word in capitals counts, so it does not depend on the language
+PLACEHOLDER = re.compile(rf"\[[{CAPITALS}]+_\d+]")
+
 def redact(texts: list[str]) -> RedactionResult:
     """Takes unredacted texts and returns them redacted, together with the mapping to restore them.
     Example: ["Call 07700 900412."] -> texts=["Call [PHONE_1]."], mapping={"[PHONE_1]": "07700 900412"}"""
 
-    placeholders = Placeholders()
+    # A text can already contain placeholders, if someone redacted it before. Look in all texts before handing out the
+    # first one: they share one mapping, so a [PERSON_1] in the last text counts for the first text too.
+    taken = set()
+    for text in texts:
+        taken.update(PLACEHOLDER.findall(text))
+
+    placeholders = Placeholders(taken)
     redacted = []
 
     language = detect_language(texts)
@@ -21,7 +35,8 @@ def redact(texts: list[str]) -> RedactionResult:
         names = find_names(text, language)
 
         # A name can contain an email or phone number by mistake: cut it out, so it keeps its own type.
-        names = cut_out_contacts(text, names, contacts)
+        # The same for a placeholder that was already there: it hides something already, so it stays as it is.
+        names = cut_out(text, names, merge_overlaps(contacts + find_placeholders(text)))
 
         # Merges all overlaps in the matches, if there are any, and sorts them by position.
         matches = merge_overlaps(contacts + names)
@@ -63,13 +78,17 @@ def merge_overlaps(matches: list[PiiMatch]) -> list[PiiMatch]:
 
     return merged
 
-def cut_out_contacts(text: str, names: list[PiiMatch], contacts: list[PiiMatch]) -> list[PiiMatch]:
-    """The names without the emails and phone numbers inside them. A caller may put names back but not emails, so an
-    email must never be part of a name. Names without a contact in them stay exactly as they are."""
+def find_placeholders(text: str) -> list[PiiMatch]:
+    """Where the placeholders are that were already in the text."""
+    return [PiiMatch("PLACEHOLDER", found.start(), found.end()) for found in PLACEHOLDER.finditer(text)]
+
+def cut_out(text: str, names: list[PiiMatch], others: list[PiiMatch]) -> list[PiiMatch]:
+    """The names without the other matches inside them. A caller may put names back but not emails, so an email must
+    never be part of a name. Names without another match in them stay exactly as they are."""
     result = []
 
     for name in names:
-        pieces = subtract(name, contacts)
+        pieces = subtract(name, others)
 
         if pieces == [name]:
             result.append(name)
@@ -82,24 +101,24 @@ def cut_out_contacts(text: str, names: list[PiiMatch], contacts: list[PiiMatch])
 
     return result
 
-def subtract(name: PiiMatch, contacts: list[PiiMatch]) -> list[PiiMatch]:
-    """The parts of a name that are not an email or phone number: "Gary gary@example.com Mason" gives "Gary " and
-    " Mason". The contacts must be sorted and must not overlap each other (merge_overlaps does both)."""
+def subtract(name: PiiMatch, others: list[PiiMatch]) -> list[PiiMatch]:
+    """The parts of a name that are not in another match: "Gary gary@example.com Mason" gives "Gary " and
+    " Mason". The others must be sorted and must not overlap each other (merge_overlaps does both)."""
     pieces = []
     start = name.start
 
-    for contact in contacts:
+    for other in others:
         # No overlap with what is left of the name
-        if contact.end <= start or contact.start >= name.end:
+        if other.end <= start or other.start >= name.end:
             continue
 
-        # The part of the name before this contact
-        if contact.start > start:
-            pieces.append(PiiMatch(name.type, start, contact.start))
+        # The part of the name before this match
+        if other.start > start:
+            pieces.append(PiiMatch(name.type, start, other.start))
 
-        start = contact.end
+        start = other.end
 
-    # The part after the last contact
+    # The part after the last match
     if start < name.end:
         pieces.append(PiiMatch(name.type, start, name.end))
 
@@ -107,7 +126,7 @@ def subtract(name: PiiMatch, contacts: list[PiiMatch]) -> list[PiiMatch]:
 
 def trim(text: str, match: PiiMatch) -> PiiMatch | None:
     """Cuts everything that is not a letter or digit off both ends: "Gary " and "Gary" must get the same placeholder.
-    Returns None if nothing is left. Only for a piece of a name that was cut around an email or phone number: a whole
+    Returns None if nothing is left. Only for a piece of a name that was cut around another match: a whole
     name can end in a dot that belongs to it (Sp. z o.o.)."""
     start, end = match.start, match.end
 
@@ -125,9 +144,11 @@ def trim(text: str, match: PiiMatch) -> PiiMatch | None:
 class Placeholders:
     """A dictionary plus a counter: remembers which text got which placeholder.
     A known text gets the same placeholder again, a new text gets the next number of its type.
-    Create a new one for every request, so personal data never ends up in another mapping."""
+    Create a new one for every request, so personal data never ends up in another mapping.
+    Placeholders in taken are skipped: they were already in the texts, and stand for something we don't know."""
 
-    def __init__(self):
+    def __init__(self, taken: set[str] | None = None):
+        self.taken = taken or set()
         self.by_text = {}  # dictionary holding all texts and their placeholders {"person@email.com": "[EMAIL_1]"}
         self.counts = {}   # dictionary holding all types and how many placeholders they have so far {"EMAIL": 1}
 
@@ -140,6 +161,8 @@ class Placeholders:
         # .get(type, 0) means: give me the value for this key, or 0 if the key isn't there (Java's getOrDefault)
         # I didn't use counts[type] because this will throw an exception when counts is empty (first round)
         number = self.counts.get(type, 0) + 1
+        while f"[{type}_{number}]" in self.taken:
+            number += 1
         self.counts[type] = number
 
         placeholder = f"[{type}_{number}]"

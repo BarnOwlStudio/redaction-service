@@ -2,7 +2,7 @@ import pytest
 
 from app.redaction.pii_match import PiiMatch
 from app.redaction import redactor
-from app.redaction.redactor import Placeholders, merge_overlaps, redact, subtract, trim
+from app.redaction.redactor import Placeholders, find_placeholders, merge_overlaps, redact, subtract, trim
 
 
 def phone(start: int, end: int) -> PiiMatch:
@@ -115,6 +115,71 @@ def test_a_text_inside_another_text_is_still_new():
 
     assert placeholders.get("PHONE", "07700 900412") == "[PHONE_1]"
     assert placeholders.get("PHONE", "900412") == "[PHONE_2]"
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        pytest.param("a [PERSON_1] b [PHONE_12]", ["[PERSON_1]", "[PHONE_12]"], id="ours"),
+        pytest.param("[PERSOON_1] [OSOBA_1]", ["[PERSOON_1]", "[OSOBA_1]"], id="a word in another language"),
+        pytest.param("[SPÓŁKA_1] [GESCHÄFT_1]", ["[SPÓŁKA_1]", "[GESCHÄFT_1]"], id="capitals with accents"),
+        # Not in capitals, so it can be a real name: that must still be hidden
+        pytest.param("[Kowalski_1] [persoon 1] [PERSON] PERSON_1", [], id="not a placeholder"),
+    ],
+)
+def test_find_placeholders(text, expected):
+    assert [text[match.start:match.end] for match in find_placeholders(text)] == expected
+
+
+@pytest.mark.parametrize(
+    "texts, expected, mapping",
+    [
+        pytest.param(["[PHONE_1] or 07700 900412"], ["[PHONE_1] or [PHONE_2]"],
+                     {"[PHONE_2]": "07700 900412"}, id="the number is taken"),
+        pytest.param(["07700 900412 or [PHONE_1]"], ["[PHONE_2] or [PHONE_1]"],
+                     {"[PHONE_2]": "07700 900412"}, id="taken further on in the text"),
+        pytest.param(["Call 07700 900412", "Electrician [PHONE_1]"], ["Call [PHONE_2]", "Electrician [PHONE_1]"],
+                     {"[PHONE_2]": "07700 900412"}, id="taken in a later text"),
+        pytest.param(["[PHONE_1] [PHONE_2] [PHONE_4] 07700 900412, 01632 960918"],
+                     ["[PHONE_1] [PHONE_2] [PHONE_4] [PHONE_3], [PHONE_5]"],
+                     {"[PHONE_3]": "07700 900412", "[PHONE_5]": "01632 960918"}, id="several taken, with a gap"),
+        pytest.param([" ".join(f"[PHONE_{n}]" for n in range(1, 11)) + " 07700 900412"],
+                     [" ".join(f"[PHONE_{n}]" for n in range(1, 12))],
+                     {"[PHONE_11]": "07700 900412"}, id="two digits"),
+        pytest.param(["[EMAIL_1] or 07700 900412"], ["[EMAIL_1] or [PHONE_1]"],
+                     {"[PHONE_1]": "07700 900412"}, id="another type does not count"),
+        pytest.param(["[PHONE_1] 07700 900412, 07700 900412"], ["[PHONE_1] [PHONE_2], [PHONE_2]"],
+                     {"[PHONE_2]": "07700 900412"}, id="the same text still gets the same placeholder"),
+    ],
+)
+def test_redact_never_reuses_a_placeholder_that_is_already_in_a_text(monkeypatch, texts, expected, mapping):
+    # Reusing it would put the wrong name back later
+    monkeypatch.setattr(redactor, "find_names", lambda text, language: [])
+
+    result = redact(texts)
+
+    assert result.texts == expected
+    assert result.mapping == mapping
+
+
+@pytest.mark.parametrize(
+    "name, expected, mapping",
+    [
+        pytest.param("PERSON_1", "Mail [PERSON_1] today.", {}, id="inside the brackets"),
+        pytest.param("[PERSON_1]", "Mail [PERSON_1] today.", {}, id="the whole placeholder"),
+        pytest.param("[PERSON_1] Mason", "Mail [PERSON_1] [PERSON_2] today.", {"[PERSON_2]": "Mason"},
+                     id="a name around it"),
+    ],
+)
+def test_redact_leaves_a_placeholder_alone_when_the_model_calls_it_a_name(monkeypatch, name, expected, mapping):
+    text = "Mail [PERSON_1] Mason today." if "Mason" in name else "Mail [PERSON_1] today."
+    start = text.index(name)
+    monkeypatch.setattr(redactor, "find_names", lambda text, language: [person(start, start + len(name))])
+
+    result = redact([text])
+
+    assert result.texts == [expected]
+    assert result.mapping == mapping
 
 
 def test_redact_replaces_the_matches_and_keeps_the_rest():
