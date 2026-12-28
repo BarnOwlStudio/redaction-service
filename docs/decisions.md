@@ -14,7 +14,7 @@ Putting the originals back is the caller's job, because each application decides
 
 - **They carry their type:** `[PHONE_1]`, `[PERSON_2]`. So a caller can treat types differently.
 - **One placeholder per exact text,** shared by all texts in one request. "Robert" and "Bob" get two: both are hidden, but the link between them is lost.
-- **Never a placeholder that is already in the text.** A document can contain `[PERSON_1]` before we touch it; reusing it would put the wrong name back later. (Not built yet.)
+- **Never a placeholder that is already in the text.** A document can contain `[PERSON_1]` before we touch it; reusing it would put the wrong name back later. So those numbers are skipped, in every text of the request, and the existing placeholder stays as it is, also when spaCy calls it a name (the Dutch model does).
 
 - **An email or phone number is never part of a name.** spaCy can mark `Gary gary@example.com Mason` as one person. The email is cut out and both names stay: `[PERSON_1] [EMAIL_1] [PERSON_2]`. Otherwise a caller that puts names back, but not emails, would put the email back too.
 
