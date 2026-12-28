@@ -1,7 +1,8 @@
 import pytest
 
 from app.redaction.pii_match import PiiMatch
-from app.redaction.redactor import Placeholders, merge_overlaps, redact
+from app.redaction import redactor
+from app.redaction.redactor import Placeholders, find_placeholders, merge_overlaps, redact, subtract, trim
 
 
 def phone(start: int, end: int) -> PiiMatch:
@@ -10,6 +11,10 @@ def phone(start: int, end: int) -> PiiMatch:
 
 def email(start: int, end: int) -> PiiMatch:
     return PiiMatch("EMAIL", start, end)
+
+
+def person(start: int, end: int) -> PiiMatch:
+    return PiiMatch("PERSON", start, end)
 
 
 @pytest.mark.parametrize(
@@ -29,6 +34,58 @@ def email(start: int, end: int) -> PiiMatch:
 )
 def test_merge_overlaps(matches, expected):
     assert merge_overlaps(matches) == expected
+
+
+@pytest.mark.parametrize(
+    "contacts, expected",
+    [
+        pytest.param([], [person(10, 30)], id="no contacts"),
+        pytest.param([email(0, 5), phone(40, 50)], [person(10, 30)], id="contacts elsewhere"),
+        pytest.param([email(0, 10), phone(30, 40)], [person(10, 30)], id="touching is not overlapping"),
+        pytest.param([email(15, 20)], [person(10, 15), person(20, 30)], id="in the middle"),
+        pytest.param([email(10, 20)], [person(20, 30)], id="at the start"),
+        pytest.param([email(20, 30)], [person(10, 20)], id="at the end"),
+        pytest.param([email(5, 20)], [person(20, 30)], id="sticks out before the name"),
+        pytest.param([email(20, 40)], [person(10, 20)], id="sticks out after the name"),
+        pytest.param([email(12, 15), phone(20, 25)], [person(10, 12), person(15, 20), person(25, 30)], id="two contacts"),
+        pytest.param([email(12, 20), phone(20, 25)], [person(10, 12), person(25, 30)], id="two contacts side by side"),
+        pytest.param([email(10, 30)], [], id="the name is only the email"),
+        pytest.param([email(5, 40)], [], id="the name is inside the email"),
+    ],
+)
+def test_subtract(contacts, expected):
+    assert subtract(person(10, 30), contacts) == expected
+
+
+@pytest.mark.parametrize(
+    "piece, expected",
+    [
+        pytest.param("Gary", "Gary", id="nothing to trim"),
+        pytest.param("Gary ", "Gary", id="a space at the end"),
+        pytest.param(" Mason", "Mason", id="a space at the start"),
+        pytest.param(", Mason (", "Mason", id="punctuation on both sides"),
+        pytest.param("Gary <", "Gary", id="an opening bracket of the email"),
+        pytest.param(" Anna Nowak-Kowalska\n", "Anna Nowak-Kowalska", id="the inside stays as it is"),
+        pytest.param(" Łukasz Żabiński ", "Łukasz Żabiński", id="Polish letters are letters"),
+        pytest.param(" Studio 54 ", "Studio 54", id="digits stay"),
+        pytest.param("J", "J", id="one letter"),
+        pytest.param(" ", None, id="only a space"),
+        pytest.param(">, ", None, id="only punctuation"),
+        pytest.param("", None, id="empty"),
+    ],
+)
+def test_trim(piece, expected):
+    # Punctuation around the piece: trimming must stop at the edges of the match, not at the next letter
+    before, after = "Mail: ", " - today"
+    text = before + piece + after
+
+    result = trim(text, PiiMatch("PERSON", len(before), len(before) + len(piece)))
+
+    if expected is None:
+        assert result is None
+    else:
+        assert result.type == "PERSON"
+        assert text[result.start:result.end] == expected
 
 
 def test_new_texts_are_numbered_from_one():
@@ -60,11 +117,108 @@ def test_a_text_inside_another_text_is_still_new():
     assert placeholders.get("PHONE", "900412") == "[PHONE_2]"
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        pytest.param("a [PERSON_1] b [PHONE_12]", ["[PERSON_1]", "[PHONE_12]"], id="ours"),
+        pytest.param("[PERSOON_1] [OSOBA_1]", ["[PERSOON_1]", "[OSOBA_1]"], id="a word in another language"),
+        pytest.param("[SPÓŁKA_1] [GESCHÄFT_1]", ["[SPÓŁKA_1]", "[GESCHÄFT_1]"], id="capitals with accents"),
+        # Not in capitals, so it can be a real name: that must still be hidden
+        pytest.param("[Kowalski_1] [persoon 1] [PERSON] PERSON_1", [], id="not a placeholder"),
+    ],
+)
+def test_find_placeholders(text, expected):
+    assert [text[match.start:match.end] for match in find_placeholders(text)] == expected
+
+
+@pytest.mark.parametrize(
+    "texts, expected, mapping",
+    [
+        pytest.param(["[PHONE_1] or 07700 900412"], ["[PHONE_1] or [PHONE_2]"],
+                     {"[PHONE_2]": "07700 900412"}, id="the number is taken"),
+        pytest.param(["07700 900412 or [PHONE_1]"], ["[PHONE_2] or [PHONE_1]"],
+                     {"[PHONE_2]": "07700 900412"}, id="taken further on in the text"),
+        pytest.param(["Call 07700 900412", "Electrician [PHONE_1]"], ["Call [PHONE_2]", "Electrician [PHONE_1]"],
+                     {"[PHONE_2]": "07700 900412"}, id="taken in a later text"),
+        pytest.param(["[PHONE_1] [PHONE_2] [PHONE_4] 07700 900412, 01632 960918"],
+                     ["[PHONE_1] [PHONE_2] [PHONE_4] [PHONE_3], [PHONE_5]"],
+                     {"[PHONE_3]": "07700 900412", "[PHONE_5]": "01632 960918"}, id="several taken, with a gap"),
+        pytest.param([" ".join(f"[PHONE_{n}]" for n in range(1, 11)) + " 07700 900412"],
+                     [" ".join(f"[PHONE_{n}]" for n in range(1, 12))],
+                     {"[PHONE_11]": "07700 900412"}, id="two digits"),
+        pytest.param(["[EMAIL_1] or 07700 900412"], ["[EMAIL_1] or [PHONE_1]"],
+                     {"[PHONE_1]": "07700 900412"}, id="another type does not count"),
+        pytest.param(["[PHONE_1] 07700 900412, 07700 900412"], ["[PHONE_1] [PHONE_2], [PHONE_2]"],
+                     {"[PHONE_2]": "07700 900412"}, id="the same text still gets the same placeholder"),
+    ],
+)
+def test_redact_never_reuses_a_placeholder_that_is_already_in_a_text(monkeypatch, texts, expected, mapping):
+    # Reusing it would put the wrong name back later
+    monkeypatch.setattr(redactor, "find_names", lambda text, language: [])
+
+    result = redact(texts)
+
+    assert result.texts == expected
+    assert result.mapping == mapping
+
+
+@pytest.mark.parametrize(
+    "name, expected, mapping",
+    [
+        pytest.param("PERSON_1", "Mail [PERSON_1] today.", {}, id="inside the brackets"),
+        pytest.param("[PERSON_1]", "Mail [PERSON_1] today.", {}, id="the whole placeholder"),
+        pytest.param("[PERSON_1] Mason", "Mail [PERSON_1] [PERSON_2] today.", {"[PERSON_2]": "Mason"},
+                     id="a name around it"),
+    ],
+)
+def test_redact_leaves_a_placeholder_alone_when_the_model_calls_it_a_name(monkeypatch, name, expected, mapping):
+    text = "Mail [PERSON_1] Mason today." if "Mason" in name else "Mail [PERSON_1] today."
+    start = text.index(name)
+    monkeypatch.setattr(redactor, "find_names", lambda text, language: [person(start, start + len(name))])
+
+    result = redact([text])
+
+    assert result.texts == [expected]
+    assert result.mapping == mapping
+
+
 def test_redact_replaces_the_matches_and_keeps_the_rest():
     result = redact(["Call the builder on 07700 900412 or kev@example.com, before 15.10.2026."])
 
     assert result.texts == ["Call the builder on [PHONE_1] or [EMAIL_1], before 15.10.2026."]
     assert result.mapping == {"[PHONE_1]": "07700 900412", "[EMAIL_1]": "kev@example.com"}
+
+
+@pytest.mark.parametrize(
+    "name, expected, mapping",
+    [
+        pytest.param("Gary gary@example.com Mason", "Mail [PERSON_1] [EMAIL_1] [PERSON_2] today.",
+                     {"[PERSON_1]": "Gary", "[EMAIL_1]": "gary@example.com", "[PERSON_2]": "Mason"}, id="in the middle"),
+        pytest.param("Gary <gary@example.com>", "Mail [PERSON_1] <[EMAIL_1]> today.",
+                     {"[PERSON_1]": "Gary", "[EMAIL_1]": "gary@example.com"}, id="in brackets"),
+        pytest.param("gary@example.com", "Mail [EMAIL_1] today.",
+                     {"[EMAIL_1]": "gary@example.com"}, id="only an email"),
+        pytest.param("Gary, 07700 900412", "Mail [PERSON_1], [PHONE_1] today.",
+                     {"[PERSON_1]": "Gary", "[PHONE_1]": "07700 900412"}, id="a phone number"),
+        # The detector reports emails before phone numbers, so these come in the wrong order
+        pytest.param("Gary 07700 900412 gary@example.com", "Mail [PERSON_1] [PHONE_1] [EMAIL_1] today.",
+                     {"[PERSON_1]": "Gary", "[PHONE_1]": "07700 900412", "[EMAIL_1]": "gary@example.com"},
+                     id="a phone number before an email"),
+        # Not cut, so not trimmed: the last dot belongs to the name
+        pytest.param("Budimex Sp. z o.o.", "Mail [PERSON_1] today.",
+                     {"[PERSON_1]": "Budimex Sp. z o.o."}, id="no contact in the name"),
+    ],
+)
+def test_redact_keeps_contacts_out_of_names(monkeypatch, name, expected, mapping):
+    # The caller may put names back but not emails, so an email may never end up inside a PERSON.
+    # The language model is replaced: these are the mistakes it can make, not the ones it makes on this text.
+    text = f"Mail {name} today."
+    monkeypatch.setattr(redactor, "find_names", lambda text, language: [person(5, 5 + len(name))])
+
+    result = redact([text])
+
+    assert result.texts == [expected]
+    assert result.mapping == mapping
 
 
 def test_redact_shares_placeholders_between_texts():

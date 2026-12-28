@@ -75,6 +75,22 @@ def test_redact_hides_names_next_to_emails_and_phone_numbers():
     assert result.mapping["[PERSON_1]"] == "Gary Mason"
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        pytest.param("[PERSON_1] met Gary Mason on Monday.", "[PERSON_1] met [PERSON_2] on Monday.", id="English"),
+        pytest.param("Klient [PERSON_1] chce nową kuchnię. Tomasz Kowalski zadzwoni w poniedziałek.",
+                     "Klient [PERSON_1] chce nową kuchnię. [PERSON_2] zadzwoni w poniedziałek.", id="Polish"),
+        # The Dutch model calls PERSON_1 itself a place
+        pytest.param("De klant [PERSON_1] van [COMPANY_1] wil een nieuwe keuken. Jan de Vries belt [PERSON_1] maandag.",
+                     "De klant [PERSON_1] van [COMPANY_1] wil een nieuwe keuken. [PERSON_2] belt [PERSON_1] maandag.",
+                     id="Dutch"),
+    ],
+)
+def test_redact_keeps_placeholders_that_are_already_in_the_text(text, expected):
+    assert redact([text]).texts == [expected]
+
+
 def test_redact_picks_the_polish_model_by_itself():
     [redacted] = redact([POLISH]).texts
 
