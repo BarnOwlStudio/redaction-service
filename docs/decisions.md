@@ -16,6 +16,8 @@ Putting the originals back is the caller's job, because each application decides
 - **One placeholder per exact text,** shared by all texts in one request. "Robert" and "Bob" get two: both are hidden, but the link between them is lost.
 - **Never a placeholder that is already in the text.** A document can contain `[PERSON_1]` before we touch it; reusing it would put the wrong name back later. (Not built yet.)
 
+- **An email or phone number is never part of a name.** spaCy can mark `Gary gary@example.com Mason` as one person. The email is cut out and both names stay: `[PERSON_1] [EMAIL_1] [PERSON_2]`. Otherwise a caller that puts names back, but not emails, would put the email back too.
+
 ## 3. When in doubt, redact, but keep dates
 
 A missed phone number has already left the building; a wrongly hidden order number can be looked up. Dates are the exception: whoever reads the redacted text needs them, for example to work out deadlines.
