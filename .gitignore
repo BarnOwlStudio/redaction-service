@@ -21,3 +21,6 @@ Thumbs.db
 
 # Real documents never belong in this repo: put them here if you must have one locally
 private/
+
+# Instructions for Claude Code: everyone keeps their own
+CLAUDE.md

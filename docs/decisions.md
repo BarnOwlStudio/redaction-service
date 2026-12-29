@@ -2,7 +2,7 @@
 
 What was decided, why, and what still has to be built. How to use the service is in the [README](../README.md).
 
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-29
 
 ## 1. One service does all the redacting
 
@@ -65,7 +65,7 @@ Two detectors, and anything either one finds is hidden:
   - **Only whole words with the same capitals,** of at least 3 letters. Never a title ("Mrs", "Pan") or a common word ("Will", "van"). So "Will" from "Will Turner" is only hidden where spaCy finds it.
   - **A wrong hit spreads too.** If spaCy takes a word for a name by mistake, that word is now hidden everywhere. The English model does this with 16 of the 24 trades we tried ("Bricklayer", "Plumber"). **A caller that knows such words puts them back itself,** with the mapping: this service does not know what a text is about, so it stays usable for every project.
   - **Still missed:** other endings (Polish "Kowalskiego" after "Kowalski") and names in capitals only ("MASON").
-- **Known gaps,** on our two invented meeting notes: 33 of 37 names hidden in English, 32 of 37 in Polish (measured before names were hidden everywhere). Dutch has not been measured. Mostly full addresses and some company names are missed. Rules and training come later.
+- **Known gaps,** on our two invented meeting notes: 35 of 37 names hidden in English, 32 of 37 in Polish (0.3.0). Dutch has not been measured. Mostly house numbers and postcodes are missed, and some company names. Rules and training come later.
 
 ## 6. Not a public service
 
@@ -82,12 +82,4 @@ There is no login, so it runs on a private network only. Each project runs its *
 
 ## 8. To do
 
-- [x] Merge overlapping matches, placeholders and the mapping (`app/redaction/redactor.py`)
-- [ ] Postcodes
-- [ ] Don't repeat the input in error messages: FastAPI does that by default, and it is personal data
-- [x] Dockerfile
-- [x] Publish a versioned image to GitHub on every release
-- [x] NER for names, companies and places with spaCy
-- [ ] Rules for what spaCy misses: addresses, company endings (`Ltd`, `Sp. z o.o.`), Polish name endings
-- [x] A name found once is hidden everywhere
-- [ ] Update `phonenumbers` regularly: countries add new numbers
+What still has to be built is in the [GitHub issues](https://github.com/BarnOwlStudio/redaction-service/issues). Start with #10, the score check.
