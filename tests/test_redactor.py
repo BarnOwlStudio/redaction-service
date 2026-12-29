@@ -182,6 +182,77 @@ def test_redact_leaves_a_placeholder_alone_when_the_model_calls_it_a_name(monkey
     assert result.mapping == mapping
 
 
+def the_model_finds(monkeypatch, *names: tuple[str, str]):
+    """The model only finds a (type, name) at the start of a text, and misses it everywhere else."""
+    def find(text, language):
+        return [PiiMatch(type, 0, len(name)) for type, name in names if text.startswith(name)]
+
+    monkeypatch.setattr(redactor, "find_names", find)
+
+
+def test_redact_hides_a_name_everywhere_once_it_is_found(monkeypatch):
+    the_model_finds(monkeypatch, ("PERSON", "Gary Mason"))
+
+    result = redact(["Gary Mason called. Mason will pay, says Gary Mason."])
+
+    assert result.texts == ["[PERSON_1] called. [PERSON_2] will pay, says [PERSON_1]."]
+    assert result.mapping == {"[PERSON_1]": "Gary Mason", "[PERSON_2]": "Mason"}
+
+
+def test_redact_hides_a_name_in_the_other_texts_too(monkeypatch):
+    # Also in the texts before the one it was found in
+    the_model_finds(monkeypatch, ("PERSON", "Gary Mason"))
+
+    result = redact(["Ask Mason", "Gary Mason called.", "Electrician for Mason"])
+
+    assert result.texts == ["Ask [PERSON_1]", "[PERSON_2] called.", "Electrician for [PERSON_1]"]
+
+
+def test_redact_keeps_a_repeated_name_out_of_emails_and_placeholders(monkeypatch):
+    the_model_finds(monkeypatch, ("PERSON", "Mason"), ("PERSON", "PERSON"))
+
+    result = redact(["Mason: Mason@example.com", "PERSON is not [PERSON_1]"])
+
+    assert result.texts == ["[PERSON_2]: [EMAIL_1]", "[PERSON_3] is not [PERSON_1]"]
+    assert result.mapping["[EMAIL_1]"] == "Mason@example.com"
+
+
+def test_redact_does_not_search_for_the_email_that_was_in_a_name(monkeypatch):
+    # Only what is left of the name after cutting out the email
+    the_model_finds(monkeypatch, ("COMPANY", "Juniper info@example.com"))
+
+    result = redact(["Juniper info@example.com", "Ask Juniper"])
+
+    assert result.texts == ["[COMPANY_1] [EMAIL_1]", "Ask [COMPANY_1]"]
+
+
+def test_redact_keeps_an_email_out_of_a_repeated_name_that_runs_into_it(monkeypatch):
+    # "Gary Mason" is found in "Gary Mason@example.com" too, and must not swallow the start of the email
+    the_model_finds(monkeypatch, ("PERSON", "Gary Mason"))
+
+    result = redact(["Gary Mason called", "Mail Gary Mason@example.com"])
+
+    assert result.texts == ["[PERSON_1] called", "Mail [PERSON_2] [EMAIL_1]"]
+    assert result.mapping["[EMAIL_1]"] == "Mason@example.com"
+
+
+def test_redact_still_hides_a_short_name_where_the_model_finds_it(monkeypatch):
+    # Too short to search for everywhere, but the model's own hits always count
+    the_model_finds(monkeypatch, ("PERSON", "Jo"))
+
+    result = redact(["Jo called. Ask Jo."])
+
+    assert result.texts == ["[PERSON_1] called. Ask Jo."]
+
+
+def test_redact_gives_a_longer_name_priority_over_a_part(monkeypatch):
+    the_model_finds(monkeypatch, ("PERSON", "Gary Mason"), ("COMPANY", "Mason Builders"))
+
+    result = redact(["Gary Mason", "Mason Builders", "Call Mason Builders or Mason"])
+
+    assert result.texts == ["[PERSON_1]", "[COMPANY_1]", "Call [COMPANY_1] or [PERSON_2]"]
+
+
 def test_redact_replaces_the_matches_and_keeps_the_rest():
     result = redact(["Call the builder on 07700 900412 or kev@example.com, before 15.10.2026."])
 

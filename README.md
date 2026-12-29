@@ -102,7 +102,7 @@ Then Smart App Control is on. This part of Windows 11 blocks program files that 
 | `app/main.py` | The web endpoint |
 | `app/schemas.py` | The request and response |
 | `app/redaction/redactor.py` | Combines what the detectors found and puts in the placeholders |
-| `app/redaction/detectors/` | Find personal data in a text: one file per method (regex, NER) |
+| `app/redaction/detectors/` | Find personal data in a text: one file per method (regex, NER, repeats of a found name) |
 | `tests/` | The tests |
 | `docs/decisions.md` | What was decided and why, and what still has to be built |
 
