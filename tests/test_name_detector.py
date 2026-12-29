@@ -91,6 +91,13 @@ def test_redact_keeps_placeholders_that_are_already_in_the_text(text, expected):
     assert redact([text]).texts == [expected]
 
 
+def test_redact_hides_a_name_the_model_misses_the_second_time():
+    # In a list, without a sentence around it, the model misses Whitfield
+    result = redact(["Mrs Helen Whitfield wants a new kitchen.\nActions:\n- Whitfield: send the drawings"])
+
+    assert "Whitfield" not in result.texts[0]
+
+
 def test_redact_picks_the_polish_model_by_itself():
     [redacted] = redact([POLISH]).texts
 

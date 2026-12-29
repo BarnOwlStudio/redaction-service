@@ -60,7 +60,12 @@ Two detectors, and anything either one finds is hidden:
 - **Why not GLiNER:** it is more accurate on some documents, but took about a minute for a text of 57,000 characters; spaCy took 1.3 seconds. On real Polish council minutes the two were close.
 - **The service works out the language itself,** from all texts in a request together. The caller doesn't know it, and the wrong model is useless: the English one hid 382 words by mistake in our Polish test document.
 - **All models are in the image, and this service is GPL 3.0.** One requirements file, and the service starts without a download. The image is public and the Polish model is GPL 3.0, which did not fit our earlier noncommercial licence (PolyForm), so we changed ours. An application that only calls the service over HTTP is a separate program and keeps its own licence. To be confirmed by a lawyer.
-- **Known gaps,** on our two invented meeting notes: 33 of 37 names hidden in English, 32 of 37 in Polish. Dutch has not been measured. Mostly full addresses and some company names are missed. Rules and training come later.
+- **A name found once is hidden everywhere** (`repeat_detector.py`). spaCy decides per place, so it can find "Gary Mason" in one sentence and miss "Mason" in a list. All texts are searched again for every name that was found in any of them.
+  - **People: every part of the name.** Companies and places only as a whole: from "Juniper Interiors", hiding every "Interiors" goes too far.
+  - **Only whole words with the same capitals,** of at least 3 letters. Never a title ("Mrs", "Pan") or a common word ("Will", "van"). So "Will" from "Will Turner" is only hidden where spaCy finds it.
+  - **A wrong hit spreads too.** If spaCy takes a word for a name by mistake, that word is now hidden everywhere. The English model does this with 16 of the 24 trades we tried ("Bricklayer", "Plumber"). **A caller that knows such words puts them back itself,** with the mapping: this service does not know what a text is about, so it stays usable for every project.
+  - **Still missed:** other endings (Polish "Kowalskiego" after "Kowalski") and names in capitals only ("MASON").
+- **Known gaps,** on our two invented meeting notes: 33 of 37 names hidden in English, 32 of 37 in Polish (measured before names were hidden everywhere). Dutch has not been measured. Mostly full addresses and some company names are missed. Rules and training come later.
 
 ## 6. Not a public service
 
@@ -83,5 +88,6 @@ There is no login, so it runs on a private network only. Each project runs its *
 - [x] Dockerfile
 - [x] Publish a versioned image to GitHub on every release
 - [x] NER for names, companies and places with spaCy
-- [ ] Rules for what spaCy misses: addresses, company endings (`Ltd`, `Sp. z o.o.`), a name found once is hidden everywhere
+- [ ] Rules for what spaCy misses: addresses, company endings (`Ltd`, `Sp. z o.o.`), Polish name endings
+- [x] A name found once is hidden everywhere
 - [ ] Update `phonenumbers` regularly: countries add new numbers
