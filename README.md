@@ -25,8 +25,30 @@ You send one or more texts. You get back the same texts with placeholders, plus 
 ```
 
 - All texts in one request share the same placeholders: the same name gets the same placeholder everywhere.
+- Two things in a text can change. Half an emoji (from a text that was cut off) is not a valid character: it comes back as `�`. And accents get their normal form: `é` as one character, instead of an `e` and a separate accent. That looks the same, but a program that compares the texts can see the difference.
 - To put the originals back later, use the mapping. The service does not do this for you, because each application decides for itself what may come back.
 - A wrong request gets status 422. The answer says where and what is wrong, but never repeats your text: `{"detail": [{"type": "missing", "loc": ["body", "texts"], "msg": "Field required"}]}`
+
+### When a request is refused
+
+A refused request gets status 422 and this JSON, which any programming language can read:
+
+```json
+{
+  "detail": [
+    {
+      "type": "unsupported_language",
+      "loc": ["body", "texts"],
+      "msg": "Only texts in English, Polish and Dutch can be redacted"
+    }
+  ]
+}
+```
+
+- **Check `type` in your code, not `msg`:** the type stays the same, the message can change.
+- **`unsupported_language`** means that the texts together are clearly in another language. Names in them would stay visible, so nothing is redacted: treat the texts as "not safe to send".
+- **Every other `type`** means that the request itself is wrong, for example `missing` if there is no `texts`.
+- **Not every other language is noticed.** A short text ("Elektriker"), a list of names, one foreign paragraph in a long text, or a language that looks very much like one of ours (Afrikaans) goes through.
 
 ## What it redacts
 

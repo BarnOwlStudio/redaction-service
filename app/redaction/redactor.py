@@ -1,9 +1,11 @@
 import re
+import unicodedata
 
 from app.redaction.pii_match import PiiMatch
 from app.redaction.redaction_result import RedactionResult
 from app.redaction.detectors.regex_detector import find_emails_and_phones
-from app.redaction.detectors.name_detector import detect_language, find_names
+from app.redaction.detectors.language_detector import detect_language
+from app.redaction.detectors.name_detector import find_names
 from app.redaction.detectors.repeat_detector import find_repeats, search_terms
 
 # Every capital letter in Latin, Greek and Cyrillic, also with accents (Ó, Ł)
@@ -12,9 +14,17 @@ CAPITALS = "".join(filter(str.isupper, map(chr, range(0x530))))
 # What placeholders look like: [PERSON_1]. Any word in capitals counts, so it does not depend on the language
 PLACEHOLDER = re.compile(rf"\[[{CAPITALS}]+_\d+]")
 
+# Many emoji are stored in two halves. A program that cuts a text off can leave one half behind: that is not a valid
+# character, so spaCy can't read it, and it can't be sent back.
+HALF_CHARACTER = re.compile("[\ud800-\udfff]")
+
 def redact(texts: list[str]) -> RedactionResult:
     """Takes unredacted texts and returns them redacted, together with the mapping to restore them.
-    Example: ["Call 07700 900412."] -> texts=["Call [PHONE_1]."], mapping={"[PHONE_1]": "07700 900412"}"""
+    Example: ["Call 07700 900412."] -> texts=["Call [PHONE_1]."], mapping={"[PHONE_1]": "07700 900412"}
+    Raises an UnsupportedLanguageError if the texts are clearly not in English, Polish or Dutch."""
+
+    # First make every text readable for the models. All positions below are positions in these texts.
+    texts = [readable(text) for text in texts]
 
     # A text can already contain placeholders, if someone redacted it before. Look in all texts before handing out the
     # first one: they share one mapping, so a [PERSON_1] in the last text counts for the first text too.
@@ -75,6 +85,11 @@ def redact(texts: list[str]) -> RedactionResult:
         mapping[placeholder] = original
 
     return RedactionResult(redacted, mapping)
+
+def readable(text: str) -> str:
+    """Half an emoji becomes the usual sign for a broken character. Accents get their normal form (NFC): é can be stored
+    as one character, or as an e and a separate accent. They look the same, but the models only know the first one."""
+    return unicodedata.normalize("NFC", HALF_CHARACTER.sub("\ufffd", text))
 
 def merge_overlaps(matches: list[PiiMatch]) -> list[PiiMatch]:
     """Turns matches that overlap into one, so no part of the text is replaced twice."""

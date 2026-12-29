@@ -4,7 +4,7 @@ import time
 import pytest
 
 from app.redaction.detectors import name_detector
-from app.redaction.detectors.name_detector import MODELS, detect_language, find_names
+from app.redaction.detectors.name_detector import MODELS, find_names
 from app.redaction import redactor
 from app.redaction.redactor import redact
 
@@ -16,24 +16,6 @@ DUTCH = "Jan de Vries woont in Utrecht en werkt sinds maandag voor Philips."
 def found(text: str, language: str) -> list[tuple[str, str]]:
     """What was found, as (type, the words themselves): easier to read than positions."""
     return [(match.type, text[match.start:match.end]) for match in find_names(text, language)]
-
-
-@pytest.mark.parametrize(
-    "texts, language",
-    [
-        pytest.param([ENGLISH], "en", id="English"),
-        pytest.param([POLISH], "pl", id="Polish"),
-        pytest.param(["Prosze o kontakt z klientem, to jest pilne i nie moze czekac."], "pl", id="Polish without accents"),
-        pytest.param(["The meeting with Agnieszka Wróblewicz is on Monday, and she will bring the plans."], "en",
-                     id="English with a Polish name"),
-        pytest.param([DUTCH], "nl", id="Dutch"),
-        pytest.param(["Elektryk", POLISH], "pl", id="all texts count together"),
-        pytest.param([], "en", id="no texts"),
-        pytest.param([""], "en", id="an empty text"),
-    ],
-)
-def test_detect_language(texts, language):
-    assert detect_language(texts) == language
 
 
 @pytest.mark.parametrize(
@@ -108,6 +90,10 @@ def test_the_models_read_one_text_at_a_time(monkeypatch):
     assert most_at_once == [1, 1, 1, 1, 1]
 
 
+def test_a_name_does_not_include_the_line_break_after_it():
+    assert found("Philips\r\nJan de Vries\r\n", "nl") == [("COMPANY", "Philips"), ("PERSON", "Jan de Vries")]
+
+
 def test_positions_are_right_on_a_later_line():
     text = "Notes\n\n" + ENGLISH
 
@@ -144,6 +130,12 @@ def test_redact_hides_a_name_the_model_misses_the_second_time():
     result = redact(["Mrs Helen Whitfield wants a new kitchen.\nActions:\n- Whitfield: send the drawings"])
 
     assert "Whitfield" not in result.texts[0]
+
+
+def test_redact_hides_names_with_separate_accents():
+    text = "Rene\u0301 Bakker belt maandag met Jose\u0301 de Vries over het dak, en dat is klaar."
+
+    assert redact([text]).texts == ["[PERSON_1] belt maandag met [PERSON_2] over het dak, en dat is klaar."]
 
 
 def test_redact_picks_the_polish_model_by_itself():

@@ -315,6 +315,24 @@ def test_redact_shares_placeholders_between_texts():
     assert result.mapping == {"[PHONE_1]": "07700 900412", "[PHONE_2]": "01632 960918"}
 
 
+def test_redact_gives_accents_their_normal_form(monkeypatch):
+    # é can be one character, or an e and a separate accent. They look the same, but the models only know the first one
+    the_model_finds(monkeypatch, ("PERSON", "René"))
+
+    result = redact(["René called about the cafe\u0301 of 45 m²", "Ask Rene\u0301, rene\u0301@example.com"])
+
+    assert result.texts == ["[PERSON_1] called about the café of 45 m²", "Ask [PERSON_1], [EMAIL_1]"]
+    assert result.mapping == {"[PERSON_1]": "René", "[EMAIL_1]": "rené@example.com"}
+
+
+def test_redact_replaces_half_an_emoji():
+    # Half an emoji, from a text that was cut off, can't be read by spaCy and can't be sent back
+    result = redact(["Call 07700 900412 \ud83d", "\ude00 it was fine", "A whole one: \U0001f600"])
+
+    assert result.texts == ["Call [PHONE_1] \ufffd", "\ufffd it was fine", "A whole one: \U0001f600"]
+    assert result.mapping == {"[PHONE_1]": "07700 900412"}
+
+
 def test_redact_starts_over_for_every_request():
     redact(["Call 07700 900412."])
 

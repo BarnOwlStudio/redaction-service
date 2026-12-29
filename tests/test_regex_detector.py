@@ -25,6 +25,8 @@ def found_in(text: str) -> list[tuple[str, str]]:
         ("Mail sean.o'brien@example.com today", "sean.o'brien@example.com"),
         ("Mail sean.o’brien@example.com today", "sean.o’brien@example.com"),
         ("Mail 'kev@example.com' today", "kev@example.com"),
+        # Nothing between two emails: nobody can tell where the first one ends, so they are hidden together
+        ("Mail kev@example.comanna@example.com today", "kev@example.comanna@example.com"),
     ],
 )
 def test_finds_an_email(text, email):
@@ -46,7 +48,7 @@ def test_finds_both_emails_with_only_a_plus_between_them():
     assert [email.strip("+") for _, email in found_in(text)] == ["d.brown@example.com", "c.smith@example.com"]
 
 
-@pytest.mark.parametrize("piece", ["a", "a'", "a+", "1.a"])
+@pytest.mark.parametrize("piece", ["a", "a'", "a+", "1.a", "a@a.a", "a@"])
 def test_a_long_text_without_spaces_is_not_slow(piece):
     text = piece * (57_000 // len(piece))
 
