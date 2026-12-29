@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 from app.redaction.pii_match import PiiMatch
 from app.redaction.redaction_result import RedactionResult
@@ -20,8 +21,8 @@ def redact(texts: list[str]) -> RedactionResult:
     """Takes unredacted texts and returns them redacted, together with the mapping to restore them.
     Example: ["Call 07700 900412."] -> texts=["Call [PHONE_1]."], mapping={"[PHONE_1]": "07700 900412"}"""
 
-    # The usual sign for a broken character. It is one character too, so all positions stay the same.
-    texts = [HALF_CHARACTER.sub("\ufffd", text) for text in texts]
+    # First make every text readable for the models. All positions below are positions in these texts.
+    texts = [readable(text) for text in texts]
 
     # A text can already contain placeholders, if someone redacted it before. Look in all texts before handing out the
     # first one: they share one mapping, so a [PERSON_1] in the last text counts for the first text too.
@@ -82,6 +83,11 @@ def redact(texts: list[str]) -> RedactionResult:
         mapping[placeholder] = original
 
     return RedactionResult(redacted, mapping)
+
+def readable(text: str) -> str:
+    """Half an emoji becomes the usual sign for a broken character. Accents get their normal form (NFC): é can be stored
+    as one character, or as an e and a separate accent. They look the same, but the models only know the first one."""
+    return unicodedata.normalize("NFC", HALF_CHARACTER.sub("\ufffd", text))
 
 def merge_overlaps(matches: list[PiiMatch]) -> list[PiiMatch]:
     """Turns matches that overlap into one, so no part of the text is replaced twice."""

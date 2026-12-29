@@ -19,6 +19,7 @@ Putting the originals back is the caller's job, because each application decides
 - **An email or phone number is never part of a name.** spaCy can mark `Gary gary@example.com Mason` as one person. The email is cut out and both names stay: `[PERSON_1] [EMAIL_1] [PERSON_2]`. Otherwise a caller that puts names back, but not emails, would put the email back too.
 - **Two emails with nothing between them get one placeholder.** In `kev@example.comanna@example.com`, nobody can tell where the first one ends.
 - **Half an emoji becomes `�`,** and is not restored later. Refusing the request would be stricter, but then one broken character stops all texts in it.
+- **Accents get their normal form** (NFC) in the text we give back. An `é` can also be stored as an `e` and a separate accent, for example by some PDFs. spaCy doesn't know that form: it missed both names in "René Bakker belt maandag met José de Vries". Giving only spaCy a corrected copy would keep the text exactly the same, but then all positions have to be translated back.
 - **A placeholder that was already there is never part of a phone number either.** The phone library read `[PERSON_1] 202-555-0143` as the number `1] 202-555-0143`, which broke the placeholder.
 
 ## 3. When in doubt, redact, but keep dates

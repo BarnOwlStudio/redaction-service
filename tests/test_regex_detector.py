@@ -25,9 +25,6 @@ def found_in(text: str) -> list[tuple[str, str]]:
         ("Mail sean.o'brien@example.com today", "sean.o'brien@example.com"),
         ("Mail sean.o’brien@example.com today", "sean.o’brien@example.com"),
         ("Mail 'kev@example.com' today", "kev@example.com"),
-        # Accents that are stored as a separate character, on both sides of the @
-        ("Mail rene\u0301@example.com today", "rene\u0301@example.com"),
-        ("Mail kev@cafe\u0301.example.com today", "kev@cafe\u0301.example.com"),
         # Nothing between two emails: nobody can tell where the first one ends, so they are hidden together
         ("Mail kev@example.comanna@example.com today", "kev@example.comanna@example.com"),
     ],

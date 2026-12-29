@@ -150,6 +150,12 @@ def test_redact_hides_a_name_the_model_misses_the_second_time():
     assert "Whitfield" not in result.texts[0]
 
 
+def test_redact_hides_names_with_separate_accents():
+    text = "Rene\u0301 Bakker belt maandag met Jose\u0301 de Vries over het dak, en dat is klaar."
+
+    assert redact([text]).texts == ["[PERSON_1] belt maandag met [PERSON_2] over het dak, en dat is klaar."]
+
+
 def test_redact_picks_the_polish_model_by_itself():
     [redacted] = redact([POLISH]).texts
 
