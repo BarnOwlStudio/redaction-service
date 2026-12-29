@@ -4,6 +4,7 @@ from app.redaction.pii_match import PiiMatch
 from app.redaction.redaction_result import RedactionResult
 from app.redaction.detectors.regex_detector import find_emails_and_phones
 from app.redaction.detectors.name_detector import detect_language, find_names
+from app.redaction.detectors.repeat_detector import find_repeats, search_terms
 
 # Every capital letter in Latin, Greek and Cyrillic, also with accents (Ó, Ł)
 CAPITALS = "".join(filter(str.isupper, map(chr, range(0x530))))
@@ -21,10 +22,12 @@ def redact(texts: list[str]) -> RedactionResult:
     for text in texts:
         taken.update(PLACEHOLDER.findall(text))
 
-    placeholders = Placeholders(taken)
-    redacted = []
-
     language = detect_language(texts)
+
+    # First round: find everything in all texts, before anything is replaced.
+    contacts_per_text = []
+    names_per_text = []
+    terms = {}
 
     for text in texts:
 
@@ -32,14 +35,26 @@ def redact(texts: list[str]) -> RedactionResult:
         contacts = merge_overlaps(find_emails_and_phones(text))
 
         # Finds names, people and businesses, returns their position.
-        names = find_names(text, language)
+        names = cut_out(text, find_names(text, language), protected(text, contacts))
 
-        # A name can contain an email or phone number by mistake: cut it out, so it keeps its own type.
-        # The same for a placeholder that was already there: it hides something already, so it stays as it is.
-        names = cut_out(text, names, merge_overlaps(contacts + find_placeholders(text)))
+        contacts_per_text.append(contacts)
+        names_per_text.append(names)
+
+        # The model can find a name in one sentence and miss it in the next: remember what to search for.
+        for name in names:
+            for term in search_terms(name.type, text[name.start:name.end], language):
+                terms.setdefault(term, name.type)
+
+    # Second round: search all texts for the names that were found in any of them, and replace.
+    placeholders = Placeholders(taken)
+    redacted = []
+
+    for text, contacts, names in zip(texts, contacts_per_text, names_per_text):
+
+        repeats = cut_out(text, find_repeats(text, terms), protected(text, contacts))
 
         # Merges all overlaps in the matches, if there are any, and sorts them by position.
-        matches = merge_overlaps(contacts + names)
+        matches = merge_overlaps(contacts + names + repeats)
 
         new_text = ""
         position = 0
@@ -77,6 +92,11 @@ def merge_overlaps(matches: list[PiiMatch]) -> list[PiiMatch]:
             merged.append(match)
 
     return merged
+
+def protected(text: str, contacts: list[PiiMatch]) -> list[PiiMatch]:
+    """What must never be part of a name. An email or phone number, so it keeps its own type. And a placeholder that
+    was already in the text: it hides something already, so it stays as it is."""
+    return merge_overlaps(contacts + find_placeholders(text))
 
 def find_placeholders(text: str) -> list[PiiMatch]:
     """Where the placeholders are that were already in the text."""
