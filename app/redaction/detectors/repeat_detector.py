@@ -21,6 +21,8 @@ def search_terms(type: str, name: str, language: str) -> list[str]:
 
     if any(letter.isupper() for letter in name):
         terms.append(name)
+        # "Gary Mason's" and "Juniper Interiors'" are the same name without the ending
+        terms.append(re.sub(r"['’]s?$", "", name))
 
     if type == "PERSON":
         for word in name.split():
@@ -49,8 +51,9 @@ def find_repeats(text: str, terms: dict[str, str]) -> list[PiiMatch]:
         if term.split()[0] not in text:
             continue
 
-        # \s+ because a line can break in the middle of a name. (?<!\w) and (?!\w): no letter or digit around it
-        pattern = r"(?<!\w)" + r"\s+".join(words) + r"(?!\w)"
+        # \s+ because a line can break in the middle of a name. [^\W_] is a letter or digit: there can't be one around
+        # the name. An underscore is fine (_Mason_, offer_Mason.pdf), but \w counts it as a letter.
+        pattern = r"(?<![^\W_])" + r"\s+".join(words) + r"(?![^\W_])"
 
         for found in re.finditer(pattern, text):
             matches.append(PiiMatch(type, found.start(), found.end()))

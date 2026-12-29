@@ -17,6 +17,8 @@ Putting the originals back is the caller's job, because each application decides
 - **Never a placeholder that is already in the text.** A document can contain `[PERSON_1]` before we touch it; reusing it would put the wrong name back later. So those numbers are skipped, in every text of the request, and the existing placeholder stays as it is, also when spaCy calls it a name (the Dutch model does).
 
 - **An email or phone number is never part of a name.** spaCy can mark `Gary gary@example.com Mason` as one person. The email is cut out and both names stay: `[PERSON_1] [EMAIL_1] [PERSON_2]`. Otherwise a caller that puts names back, but not emails, would put the email back too.
+- **Two emails with nothing between them get one placeholder.** In `kev@example.comanna@example.com`, nobody can tell where the first one ends.
+- **Half an emoji becomes `�`,** and is not restored later. Refusing the request would be stricter, but then one broken character stops all texts in it.
 - **A placeholder that was already there is never part of a phone number either.** The phone library read `[PERSON_1] 202-555-0143` as the number `1] 202-555-0143`, which broke the placeholder.
 
 ## 3. When in doubt, redact, but keep dates
@@ -65,6 +67,7 @@ Two detectors, and anything either one finds is hidden:
 - **All models are in the image, and this service is GPL 3.0.** One requirements file, and the service starts without a download. The image is public and the Polish model is GPL 3.0, which did not fit our earlier noncommercial licence (PolyForm), so we changed ours. An application that only calls the service over HTTP is a separate program and keeps its own licence. To be confirmed by a lawyer.
 - **A name found once is hidden everywhere** (`repeat_detector.py`). spaCy decides per place, so it can find "Gary Mason" in one sentence and miss "Mason" in a list. All texts are searched again for every name that was found in any of them.
   - **People: every part of the name.** Companies and places only as a whole: from "Juniper Interiors", hiding every "Interiors" goes too far.
+  - **Also without the `'s`,** and next to an underscore (`_Mason_`, `offer_Mason.pdf`).
   - **Only whole words with the same capitals,** of at least 3 letters. Never a title ("Mrs", "Pan") or a common word ("Will", "van"). So "Will" from "Will Turner" is only hidden where spaCy finds it.
   - **A wrong hit spreads too.** If spaCy takes a word for a name by mistake, that word is now hidden everywhere. The English model does this with 16 of the 24 trades we tried ("Bricklayer", "Plumber"). **A caller that knows such words puts them back itself,** with the mapping: this service does not know what a text is about, so it stays usable for every project.
   - **Still missed:** other endings (Polish "Kowalskiego" after "Kowalski") and names in capitals only ("MASON").

@@ -20,6 +20,14 @@ def test_redact_endpoint_returns_the_redacted_texts_and_the_mapping():
     }
 
 
+def test_half_an_emoji_does_not_stop_the_request():
+    response = client.post("/v1/redact", content=r'{"texts": ["Call 07700 900412 \ud83d", "It was fine \ud83d\ude00"]}',
+                           headers={"Content-Type": "application/json"})
+
+    assert response.status_code == 200
+    assert response.json()["texts"] == ["Call [PHONE_1] \ufffd", "It was fine \U0001f600"]
+
+
 def test_a_rejected_request_says_where_and_what_is_wrong():
     response = client.post("/v1/redact", json={"texts": ["Electrician", 5]})
 

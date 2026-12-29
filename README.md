@@ -25,6 +25,7 @@ You send one or more texts. You get back the same texts with placeholders, plus 
 ```
 
 - All texts in one request share the same placeholders: the same name gets the same placeholder everywhere.
+- Half an emoji (from a text that was cut off) is not a valid character: it comes back as `�`.
 - To put the originals back later, use the mapping. The service does not do this for you, because each application decides for itself what may come back.
 - A wrong request gets status 422. The answer says where and what is wrong, but never repeats your text: `{"detail": [{"type": "missing", "loc": ["body", "texts"], "msg": "Field required"}]}`
 

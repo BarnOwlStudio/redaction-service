@@ -12,9 +12,16 @@ CAPITALS = "".join(filter(str.isupper, map(chr, range(0x530))))
 # What placeholders look like: [PERSON_1]. Any word in capitals counts, so it does not depend on the language
 PLACEHOLDER = re.compile(rf"\[[{CAPITALS}]+_\d+]")
 
+# Many emoji are stored in two halves. A program that cuts a text off can leave one half behind: that is not a valid
+# character, so spaCy can't read it, and it can't be sent back.
+HALF_CHARACTER = re.compile("[\ud800-\udfff]")
+
 def redact(texts: list[str]) -> RedactionResult:
     """Takes unredacted texts and returns them redacted, together with the mapping to restore them.
     Example: ["Call 07700 900412."] -> texts=["Call [PHONE_1]."], mapping={"[PHONE_1]": "07700 900412"}"""
+
+    # The usual sign for a broken character. It is one character too, so all positions stay the same.
+    texts = [HALF_CHARACTER.sub("\ufffd", text) for text in texts]
 
     # A text can already contain placeholders, if someone redacted it before. Look in all texts before handing out the
     # first one: they share one mapping, so a [PERSON_1] in the last text counts for the first text too.

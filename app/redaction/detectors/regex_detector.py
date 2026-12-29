@@ -9,10 +9,14 @@ from app.redaction.pii_match import PiiMatch
 # 8-digit numbers.
 REGIONS = ["PL", "GB", "DE", "UA", "NL", "CZ", "FR", "ES", "IT", "SE", "US"]
 
+# Letters, digits and _, and also accents that are stored as a separate character: é can be one character, or e + accent
+LETTER = r"\w\u0300-\u036f"
+
 # An apostrophe only counts inside the name (o'brien@), so quotes around an email stay outside.
 # The part before the @ has at most 64 characters, says the standard. Without a limit, a text of 57,000 characters
 # without spaces takes 10 seconds: for every letter, the search looks for an @ in the whole rest of the text.
-EMAIL = re.compile(r"[\w.+-]{1,64}(?:['’][\w.+-]{1,64}){0,3}@[\w-]+(?:\.[\w-]+)+")
+# The last + is for two emails with nothing between them: nobody can tell where the first one ends, so they are one.
+EMAIL = re.compile(rf"[{LETTER}.+-]{{1,64}}(?:['’][{LETTER}.+-]{{1,64}}){{0,3}}(?:@[{LETTER}-]+(?:\.[{LETTER}-]+)+)+")
 
 # Turns no-break spaces (Word, web pages) into normal ones, so the patterns below only have to know one space
 NORMAL_SPACES = str.maketrans({"\u00a0": " ", "\u202f": " "})

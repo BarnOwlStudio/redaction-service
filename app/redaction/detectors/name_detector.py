@@ -58,6 +58,8 @@ def find_names(text: str, language: str) -> list[PiiMatch]:
 
         for entity in doc.ents:
             if entity.label_ in TYPES:
-                matches.append(PiiMatch(TYPES[entity.label_], entity.start_char, entity.end_char))
+                # The models sometimes include the line break after a name, never the one before it
+                end = entity.start_char + len(entity.text.rstrip())
+                matches.append(PiiMatch(TYPES[entity.label_], entity.start_char, end))
 
     return matches

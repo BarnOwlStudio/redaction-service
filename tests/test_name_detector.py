@@ -108,6 +108,10 @@ def test_the_models_read_one_text_at_a_time(monkeypatch):
     assert most_at_once == [1, 1, 1, 1, 1]
 
 
+def test_a_name_does_not_include_the_line_break_after_it():
+    assert found("Philips\r\nJan de Vries\r\n", "nl") == [("COMPANY", "Philips"), ("PERSON", "Jan de Vries")]
+
+
 def test_positions_are_right_on_a_later_line():
     text = "Notes\n\n" + ENGLISH
 

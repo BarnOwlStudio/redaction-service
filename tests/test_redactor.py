@@ -315,6 +315,14 @@ def test_redact_shares_placeholders_between_texts():
     assert result.mapping == {"[PHONE_1]": "07700 900412", "[PHONE_2]": "01632 960918"}
 
 
+def test_redact_replaces_half_an_emoji():
+    # Half an emoji, from a text that was cut off, can't be read by spaCy and can't be sent back
+    result = redact(["Call 07700 900412 \ud83d", "\ude00 it was fine", "A whole one: \U0001f600"])
+
+    assert result.texts == ["Call [PHONE_1] \ufffd", "\ufffd it was fine", "A whole one: \U0001f600"]
+    assert result.mapping == {"[PHONE_1]": "07700 900412"}
+
+
 def test_redact_starts_over_for_every_request():
     redact(["Call 07700 900412."])
 
