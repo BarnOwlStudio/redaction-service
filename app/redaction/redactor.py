@@ -4,7 +4,8 @@ import unicodedata
 from app.redaction.pii_match import PiiMatch
 from app.redaction.redaction_result import RedactionResult
 from app.redaction.detectors.regex_detector import find_emails_and_phones
-from app.redaction.detectors.name_detector import detect_language, find_names
+from app.redaction.detectors.language_detector import detect_language
+from app.redaction.detectors.name_detector import find_names
 from app.redaction.detectors.repeat_detector import find_repeats, search_terms
 
 # Every capital letter in Latin, Greek and Cyrillic, also with accents (Ó, Ł)
@@ -19,7 +20,8 @@ HALF_CHARACTER = re.compile("[\ud800-\udfff]")
 
 def redact(texts: list[str]) -> RedactionResult:
     """Takes unredacted texts and returns them redacted, together with the mapping to restore them.
-    Example: ["Call 07700 900412."] -> texts=["Call [PHONE_1]."], mapping={"[PHONE_1]": "07700 900412"}"""
+    Example: ["Call 07700 900412."] -> texts=["Call [PHONE_1]."], mapping={"[PHONE_1]": "07700 900412"}
+    Raises an UnsupportedLanguageError if the texts are clearly not in English, Polish or Dutch."""
 
     # First make every text readable for the models. All positions below are positions in these texts.
     texts = [readable(text) for text in texts]

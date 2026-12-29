@@ -29,23 +29,6 @@ TYPES = {
     "geogName": "ADDRESS"
 }
 
-def detect_language(texts: list[str]) -> str:
-    counts = {
-        "en": 0,
-        "pl": 0,
-        "nl": 0
-    }
-
-    for text in texts:
-        for word in str.lower(text).split():
-            for language in MODELS.keys():
-                if word in MODELS[language].Defaults.stop_words:
-                    counts[language] += 1
-
-
-    return max(counts, key=counts.get)
-
-
 def find_names(text: str, language: str) -> list[PiiMatch]:
     matches = []
 
