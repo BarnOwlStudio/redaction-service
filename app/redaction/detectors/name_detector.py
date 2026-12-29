@@ -1,3 +1,5 @@
+from threading import Lock
+
 import spacy
 
 from app.redaction.pii_match import PiiMatch
@@ -10,6 +12,10 @@ MODELS = {
     "pl": spacy.load("pl_core_news_lg", exclude=UNUSED),
     "nl": spacy.load("nl_core_news_lg", exclude=UNUSED)
 }
+
+# One text at a time. Every text that is being read needs extra memory: four large ones at once stopped the service.
+# It is hardly slower, because the texts would have to share the processor anyway.
+ONE_AT_A_TIME = Lock()
 
 TYPES = {
     "PERSON": "PERSON",
@@ -43,10 +49,15 @@ def detect_language(texts: list[str]) -> str:
 def find_names(text: str, language: str) -> list[PiiMatch]:
     matches = []
 
-    doc = MODELS.get(language)(text)
+    model = MODELS[language]
 
-    for entity in doc.ents:
-        if entity.label_ in TYPES:
-            matches.append(PiiMatch(TYPES[entity.label_], entity.start_char, entity.end_char))
+    # spaCy remembers every word it sees until the service stops, also names. The memory zone makes it forget the words
+    # of this text at the end. Threads would share a zone, so it only works together with the lock.
+    with ONE_AT_A_TIME, model.memory_zone():
+        doc = model(text)
+
+        for entity in doc.ents:
+            if entity.label_ in TYPES:
+                matches.append(PiiMatch(TYPES[entity.label_], entity.start_char, entity.end_char))
 
     return matches

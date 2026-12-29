@@ -1,3 +1,4 @@
+import time
 from datetime import date, timedelta
 
 import pytest
@@ -19,6 +20,11 @@ def found_in(text: str) -> list[tuple[str, str]]:
         ("Kev <kev+site@example.co.uk>", "kev+site@example.co.uk"),
         ("Napisz: łukasz.żak@example.pl", "łukasz.żak@example.pl"),
         ("first line\nkev@my-firm.example.com\nlast line", "kev@my-firm.example.com"),
+        ("Mail anna-maria@example.com today", "anna-maria@example.com"),
+        # An apostrophe belongs to the email, but quotes around it don't
+        ("Mail sean.o'brien@example.com today", "sean.o'brien@example.com"),
+        ("Mail sean.o’brien@example.com today", "sean.o’brien@example.com"),
+        ("Mail 'kev@example.com' today", "kev@example.com"),
     ],
 )
 def test_finds_an_email(text, email):
@@ -32,6 +38,23 @@ def test_finds_every_email_in_order():
         ("EMAIL", "d.brown@example.com"),
         ("EMAIL", "c.smith@example.com"),
     ]
+
+
+def test_finds_both_emails_with_only_a_plus_between_them():
+    text = "d.brown@example.com+c.smith@example.com"
+
+    assert [email.strip("+") for _, email in found_in(text)] == ["d.brown@example.com", "c.smith@example.com"]
+
+
+@pytest.mark.parametrize("piece", ["a", "a'", "a+", "1.a"])
+def test_a_long_text_without_spaces_is_not_slow(piece):
+    text = piece * (57_000 // len(piece))
+
+    start = time.perf_counter()
+    find_emails_and_phones(text)
+
+    # It takes much less than a second. Without the limits in EMAIL it is about 10.
+    assert time.perf_counter() - start < 4
 
 
 @pytest.mark.parametrize("text", ["", "no email here", "3 samples @ 10 euros", "kev@", "@example.com"])
@@ -69,6 +92,16 @@ def test_finds_nothing_without_an_email(text):
         ("Call +33 1.12.26.45.89 today", "+33 1.12.26.45.89"),
         # Next to a date
         ("07700 900412 2026-10-15", "07700 900412"),
+        ("2026-10-15: call 07700 900412", "07700 900412"),
+        # Next to a time
+        ("07700 900412 10:30", "07700 900412"),
+        ("10:30 07700 900412", "07700 900412"),
+        ("15.10.26 10.30: call 07700 900412", "07700 900412"),
+        # Looks like a date with a time, but it is one number
+        ("Call 01.12.26.10.30 today", "01.12.26.10.30"),
+        ("Call 01.30.01.12.26 today", "01.30.01.12.26"),
+        # With no-break spaces, for example from Word
+        ("Call 000\u00a0918\u00a0264 today", "000\u00a0918\u00a0264"),
     ],
 )
 def test_finds_a_phone_number(text, phone):
@@ -122,6 +155,21 @@ def test_finds_an_email_and_a_phone_number_in_one_text():
         "%d.%m.%y",
         "%d-%m-%y",
         "%d.%m.%y 10:00",
+        # Dutch and Polish texts often write a time with a dot
+        "%d.%m.%Y 10.30",
+        "%d.%m.%y 10.30",
+        "%d.%m.%y 9.00",
+        "%d-%m-%y, 10.30",
+        "%d %m %Y 10.30",
+        "%d.%m.%y 10.30-12.00",
+        "%d.%m.%y 10:30 - 12:00",
+        # The time first
+        "10:00 %d %m %Y",
+        "10:00 %d.%m.%y",
+        "10.00 %d.%m.%y",
+        # No-break spaces, for example from Word
+        "%d.\u00a0%m.\u00a0%Y",
+        "%d\u00a0%m\u00a0%Y\u00a010.30",
     ],
 )
 def test_never_hides_a_date(date_format):

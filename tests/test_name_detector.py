@@ -1,6 +1,10 @@
+import threading
+import time
+
 import pytest
 
-from app.redaction.detectors.name_detector import detect_language, find_names
+from app.redaction.detectors import name_detector
+from app.redaction.detectors.name_detector import MODELS, detect_language, find_names
 from app.redaction import redactor
 from app.redaction.redactor import redact
 
@@ -58,6 +62,50 @@ def test_dates_and_amounts_are_not_names():
 @pytest.mark.parametrize("language", ["en", "pl", "nl"])
 def test_an_empty_text_has_no_names(language):
     assert find_names("", language) == []
+
+
+def test_no_words_of_a_text_stay_in_memory():
+    text = "Please call Zbyrandolph Quixwell at zq.unique77@example.com or 01632 960918."
+
+    assert ("PERSON", "Zbyrandolph Quixwell") in found(text, "en")
+
+    # spaCy remembers every word it sees, until the service stops
+    for word in ["Zbyrandolph", "Quixwell", "zq.unique77@example.com", "960918"]:
+        assert word not in MODELS["en"].vocab.strings
+
+
+def test_a_text_that_fails_does_not_break_the_next_one():
+    with pytest.raises(ValueError):
+        find_names("a " * 500_001, "en")
+
+    assert found("Gary Mason called.", "en") == [("PERSON", "Gary Mason")]
+
+
+def test_the_models_read_one_text_at_a_time(monkeypatch):
+    # Several texts at once need so much memory that the service stops
+    busy = []
+    most_at_once = []
+    model = MODELS["en"]
+
+    class SlowModel:
+        memory_zone = model.memory_zone
+
+        def __call__(self, text):
+            busy.append(text)
+            most_at_once.append(len(busy))
+            time.sleep(0.05)
+            busy.pop()
+            return model.make_doc(text)
+
+    monkeypatch.setitem(name_detector.MODELS, "en", SlowModel())
+    threads = [threading.Thread(target=find_names, args=("Gary Mason called.", "en")) for _ in range(5)]
+
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert most_at_once == [1, 1, 1, 1, 1]
 
 
 def test_positions_are_right_on_a_later_line():

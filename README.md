@@ -26,6 +26,7 @@ You send one or more texts. You get back the same texts with placeholders, plus 
 
 - All texts in one request share the same placeholders: the same name gets the same placeholder everywhere.
 - To put the originals back later, use the mapping. The service does not do this for you, because each application decides for itself what may come back.
+- A wrong request gets status 422. The answer says where and what is wrong, but never repeats your text: `{"detail": [{"type": "missing", "loc": ["body", "texts"], "msg": "Field required"}]}`
 
 ## What it redacts
 
@@ -93,7 +94,7 @@ Then open http://127.0.0.1:8000/docs to try it in the browser.
 
 The first time, it builds the image, which downloads the language models (about 1.5 GB). Changes in `app/` are picked up by themselves.
 
-The image itself listens on port 8000, or on the port in the environment variable `PORT`. It needs about 3 GB of memory: the three models alone take 2.3 GB.
+The image itself listens on port 8000, or on the port in the environment variable `PORT`. It needs about 3 GB of memory: the three models alone take 2.3 GB. The models read one text at a time, so many large requests at once don't need more memory, but they do wait for each other: 8 requests of 57,000 characters took 10 seconds together.
 
 ## Run it without Docker
 

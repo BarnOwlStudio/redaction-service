@@ -7,6 +7,10 @@ WORKDIR /service
 # Print log lines right away instead of keeping them in a buffer, and write no .pyc cache files.
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 
+# Let all threads share one block of memory. Otherwise each thread keeps its own, and several large requests at once
+# need more than the 3 GB from the README.
+ENV MALLOC_ARENA_MAX=1
+
 # Libraries first: Docker caches each step, so they are only downloaded again when requirements.txt changes.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

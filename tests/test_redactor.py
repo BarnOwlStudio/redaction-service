@@ -182,6 +182,22 @@ def test_redact_leaves_a_placeholder_alone_when_the_model_calls_it_a_name(monkey
     assert result.mapping == mapping
 
 
+@pytest.mark.parametrize(
+    "text, expected, mapping",
+    [
+        ("[PERSON_1] 202-555-0143", "[PERSON_1] [PHONE_1]", {"[PHONE_1]": "202-555-0143"}),
+        ("[PERSON_3]: 612 345 678", "[PERSON_3]: [PHONE_1]", {"[PHONE_1]": "612 345 678"}),
+        ("[PERSON_1]07700 900412", "[PERSON_1][PHONE_1]", {"[PHONE_1]": "07700 900412"}),
+        ("[ORDER_600700800] is ready", "[ORDER_600700800] is ready", {}),
+    ],
+)
+def test_redact_keeps_a_placeholder_whole_next_to_a_phone_number(text, expected, mapping):
+    result = redact([text])
+
+    assert result.texts == [expected]
+    assert result.mapping == mapping
+
+
 def the_model_finds(monkeypatch, *names: tuple[str, str]):
     """The model only finds a (type, name) at the start of a text, and misses it everywhere else."""
     def find(text, language):
