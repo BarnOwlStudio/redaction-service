@@ -40,6 +40,39 @@ You send one or more texts. You get back the same texts with placeholders, plus 
 
 NER (Named Entity Recognition) is a language model that marks which words in a text are names. Target languages: English, Polish and Dutch.
 
+## Current standings
+
+How much personal data the service hides today: version 0.3.0, measured on 2026-12-29.
+
+| | English | Dutch | Polish | Total |
+|---|---|---|---|---|
+| People | 151 of 151 | 95 of 99 | 89 of 92 | **98%** |
+| Companies | 18 of 21 | 32 of 44 | 4 of 4 | **78%** |
+| Addresses | 42 of 79 | 28 of 42 | 58 of 61 | **70%** |
+| Emails | 16 of 16 | 15 of 15 | 4 of 4 | **100%** |
+| Phone numbers | not in the texts | 1 of 5 | not in the texts | **1 of 5** |
+
+- **Measured on:** 1 to 2 pages from each of 22 public council minutes (11 English, 4 Dutch, 7 Polish). They contain real people, so they are not in this repo. Most of the emails were added by us.
+- **How it counts:** something is only hidden if every word of it is hidden. A name that appears five times counts five times. Towns count as addresses, schools and clubs as companies.
+- **Not final:** the right answers were marked by hand and still have to be checked by a second person.
+- **Phone numbers are hardly tested here.** The four that were missed are Dutch local numbers without an area code.
+- **Also hidden by mistake:** 322 words in English, 65 in Dutch and 120 in Polish. Often titles ("Cllr") and words like "committee", but also the time "7.00pm".
+
+### What extra rules would add
+
+A trial with extra rules, mostly for addresses. **These rules are not in the service.** The percentages are for people, companies and addresses together.
+
+| | Hidden now | With the rules | Extra words hidden by mistake |
+|---|---|---|---|
+| English | 84% | 90% | 10 |
+| Dutch | 84% | 88% | 8 |
+| Polish | 96% | 96% | 16 |
+
+Almost all of the gain comes from the address rule. All extra mistakes in Polish come from two other rules, which should not be built like this for Polish:
+
+- **The word after a title is a name:** also hid "Dyrektor" in "Pani Dyrektor" (8 words).
+- **Find a Polish name with another ending:** also hid the ordinary word "Skarżący" (5 words). Together the two rules make each other worse: 16 words.
+
 ## Privacy rules
 
 - **Nothing is stored, and no text is ever logged.** Not the input, not the result, not the mapping.
