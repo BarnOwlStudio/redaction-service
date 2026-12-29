@@ -32,7 +32,7 @@ def redact(texts: list[str]) -> RedactionResult:
     for text in texts:
 
         # Finds emails and phone numbers, returns their position.
-        contacts = merge_overlaps(find_emails_and_phones(text))
+        contacts = merge_overlaps(find_emails_and_phones(without_placeholders(text)))
 
         # Finds names, people and businesses, returns their position.
         names = cut_out(text, find_names(text, language), protected(text, contacts))
@@ -101,6 +101,11 @@ def protected(text: str, contacts: list[PiiMatch]) -> list[PiiMatch]:
 def find_placeholders(text: str) -> list[PiiMatch]:
     """Where the placeholders are that were already in the text."""
     return [PiiMatch("PLACEHOLDER", found.start(), found.end()) for found in PLACEHOLDER.finditer(text)]
+
+def without_placeholders(text: str) -> str:
+    """The text with line breaks instead of its placeholders. Otherwise the 1 of "[PERSON_1] 202-555-0143" is taken for
+    a part of the phone number. Equally many, so the positions stay the same."""
+    return PLACEHOLDER.sub(lambda found: "\n" * len(found.group()), text)
 
 def cut_out(text: str, names: list[PiiMatch], others: list[PiiMatch]) -> list[PiiMatch]:
     """The names without the other matches inside them. A caller may put names back but not emails, so an email must

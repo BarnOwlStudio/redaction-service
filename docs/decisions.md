@@ -17,6 +17,7 @@ Putting the originals back is the caller's job, because each application decides
 - **Never a placeholder that is already in the text.** A document can contain `[PERSON_1]` before we touch it; reusing it would put the wrong name back later. So those numbers are skipped, in every text of the request, and the existing placeholder stays as it is, also when spaCy calls it a name (the Dutch model does).
 
 - **An email or phone number is never part of a name.** spaCy can mark `Gary gary@example.com Mason` as one person. The email is cut out and both names stay: `[PERSON_1] [EMAIL_1] [PERSON_2]`. Otherwise a caller that puts names back, but not emails, would put the email back too.
+- **A placeholder that was already there is never part of a phone number either.** The phone library read `[PERSON_1] 202-555-0143` as the number `1] 202-555-0143`, which broke the placeholder.
 
 ## 3. When in doubt, redact, but keep dates
 
@@ -35,6 +36,8 @@ Two detectors, and anything either one finds is hidden:
 - **Not `POSSIBLE`** (the library's looser setting): it hid 24 of 30 dates, prices and codes in our test.
 - **Norway is not in `REGIONS`:** its rules matched more than half of random 8-digit numbers. Norwegian numbers with +47 are still found.
 - **Dates are blanked out before the search.** Otherwise about a third of dates like `15.10.2026` look like a phone number in some country.
+- **Times too.** `10:30` always, but `10.30` only next to a date, because it can also be a piece of a phone number.
+- **Still wrong:** a phone number right before a short date takes a piece of it (`07700 900412 15.10.26`), and two short dates in a row can look like a phone number.
 
 **Measured on random examples, 1,000 of each kind (2026-12-23).** The phone library also generated the numbers, so real documents will score lower.
 
@@ -66,6 +69,12 @@ Two detectors, and anything either one finds is hidden:
   - **A wrong hit spreads too.** If spaCy takes a word for a name by mistake, that word is now hidden everywhere. The English model does this with 16 of the 24 trades we tried ("Bricklayer", "Plumber"). **A caller that knows such words puts them back itself,** with the mapping: this service does not know what a text is about, so it stays usable for every project.
   - **Still missed:** other endings (Polish "Kowalskiego" after "Kowalski") and names in capitals only ("MASON").
 - **Known gaps,** on our two invented meeting notes: 35 of 37 names hidden in English, 32 of 37 in Polish (0.3.0). Dutch has not been measured. Mostly house numbers and postcodes are missed, and some company names. Rules and training come later.
+
+**One text at a time, and nothing is remembered** (measured on 2026-12-29):
+
+- **The models read one text at a time.** Four requests of 57,000 characters at once needed more than 3 GB, and the service stopped. Now 8 at once stay at 2.5 GB. They wait for each other, but at the same time they would have to share the processor anyway.
+- **`MALLOC_ARENA_MAX=1` in the Dockerfile is part of this.** Without it, every thread keeps its own memory, and 8 at once still stopped the service.
+- **spaCy forgets the words of a text when it is done** (`memory_zone`). Before, it kept every new word, also names, until the service stopped. Results and speed stay the same.
 
 ## 6. Not a public service
 
