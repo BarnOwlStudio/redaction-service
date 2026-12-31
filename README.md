@@ -110,7 +110,22 @@ Then open http://127.0.0.1:8000/docs to try it in the browser.
 
 The first time, it builds the image, which downloads the language models (about 1.5 GB). Changes in `app/` are picked up by themselves.
 
-The image itself listens on port 8000, or on the port in the environment variable `PORT`. It needs about 3 GB of memory: the three models alone take 2.3 GB. The models read one large text at a time, so many large requests at once don't need more memory, but they do wait for each other: 8 requests of 57,000 characters took 10 seconds together. Short texts are read in groups: 750 short texts in one request take about 1 second.
+The image itself listens on port 8000, or on the port in the environment variable `PORT`. Give it 3 GB of memory: it uses about 2.4 GB, almost all of it for the three models.
+
+### Long texts and many requests
+
+There is no maximum length. A long text is read in pieces, so it doesn't need more memory, but it does take longer:
+
+| Characters in one text | Time |
+|---|---|
+| 57,000 | about 1 second |
+| 200,000 | about 6 seconds |
+| 400,000 | about 14 seconds |
+| 1,200,000 | about 1 minute |
+
+- **Requests take turns.** The models read one piece at a time, and after each piece the next request in the queue gets a turn. So a short text doesn't wait for a whole long one, but a long text takes longer when it is busy.
+- **Decide in your application how long you wait,** and how long a text may be there.
+- **Many short texts are fast in one request:** 750 of them take about 1 second.
 
 ## Run it without Docker
 
@@ -152,6 +167,7 @@ Then Smart App Control is on. This part of Windows 11 blocks program files that 
 | `app/main.py` | The web endpoint |
 | `app/schemas.py` | The request and response |
 | `app/redaction/redactor.py` | Combines what the detectors found and puts in the placeholders |
+| `app/redaction/fair_lock.py` | The queue in which requests wait for the models |
 | `app/redaction/detectors/` | Find personal data in a text: one file per method (regex, addresses, NER, repeats of a found name) |
 | `app/redaction/detectors/addresses/` | What addresses look like: one file per country, and [how to add one](app/redaction/detectors/addresses/README.md) |
 | `tests/` | The tests |

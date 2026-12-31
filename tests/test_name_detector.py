@@ -4,7 +4,7 @@ import time
 import pytest
 
 from app.redaction.detectors import name_detector
-from app.redaction.detectors.name_detector import GROUP_SIZE, MODELS, find_names, groups
+from app.redaction.detectors.name_detector import GROUP_SIZE, MODELS, PIECE_SIZE, find_names, groups, pieces, without_symbol_rows
 from app.redaction import redactor
 from app.redaction.redactor import redact
 
@@ -77,6 +77,69 @@ def test_a_group_gives_the_same_names_as_one_text_at_a_time(language, sentence):
     assert find_names(texts, language) == one_at_a_time
 
 
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        pytest.param("", [""], id="empty"),
+        pytest.param("one two th", ["one two th"], id="fits exactly"),
+        pytest.param("one t\n\nthree", ["one t\n\n", "three"], id="at an empty line"),
+        pytest.param("one 2\n\n3\nfour", ["one 2\n\n", "3\nfour"], id="rather an empty line than a later line break"),
+        pytest.param("one tw\n3 four", ["one tw\n", "3 four"], id="rather a line break than a later space"),
+        pytest.param("One tw. 3 four", ["One tw. ", "3 four"], id="rather after a sentence than a later space"),
+        pytest.param("one two three", ["one two ", "three"], id="at a space"),
+        pytest.param("a\n\nb two three", ["a\n\nb two ", "three"], id="not so early that the piece is very small"),
+        pytest.param("onetwothreefour", ["onetwothre", "efour"], id="no place to cut"),
+        pytest.param("one two three four five", ["one two ", "three ", "four five"], id="three pieces"),
+    ],
+)
+def test_pieces(monkeypatch, text, expected):
+    monkeypatch.setattr(name_detector, "PIECE_SIZE", 10)
+
+    assert list(pieces(text)) == expected
+
+
+@pytest.mark.parametrize("language, sentence", [("en", ENGLISH), ("pl", POLISH), ("nl", DUTCH)])
+def test_a_long_text_gives_the_same_names_in_pieces(monkeypatch, language, sentence):
+    text = "\n\n".join(f"{number}. {sentence}" for number in range(40))
+    in_one_go = find_names([text], language)
+
+    monkeypatch.setattr(name_detector, "PIECE_SIZE", 500)
+
+    # With a short text before and after it, to see that every name ends up in the right text
+    assert find_names([sentence, text, sentence], language) == [
+        find_names([sentence], language)[0], in_one_go[0], find_names([sentence], language)[0]
+    ]
+
+
+def test_the_model_never_reads_more_than_one_piece_at_a_time(monkeypatch):
+    # The memory it needs depends on how much it reads at once
+    sizes = []
+    model = MODELS["en"]
+
+    class MeasuringModel:
+        memory_zone = model.memory_zone
+
+        def pipe(self, texts):
+            sizes.append(sum(len(text) for text in texts))
+            return [model.make_doc(text) for text in texts]
+
+    monkeypatch.setitem(name_detector.MODELS, "en", MeasuringModel())
+
+    find_names([(ENGLISH + "\n") * 1_000, ENGLISH], "en")
+
+    assert len(sizes) > 1
+    assert max(sizes) <= PIECE_SIZE
+
+
+def test_a_text_of_more_than_a_million_characters_is_not_too_long():
+    # spaCy refuses more than 1,000,000 characters at once. Mostly spaces, because those are fast.
+    spaces = " " * 1_000_000
+
+    result = redact([f"Gary Mason called.{spaces}Helen Whitfield called."])
+
+    assert result.texts == [f"[PERSON_1] called.{spaces}[PERSON_2] called."]
+
+
 def test_many_short_texts_start_the_model_once(monkeypatch):
     # Starting it for every text made 1,000 short texts three times as slow
     started = []
@@ -96,6 +159,26 @@ def test_many_short_texts_start_the_model_once(monkeypatch):
     assert started == [100]
 
 
+@pytest.mark.parametrize("row", ["=" * 5_000, "_" * 5_000, "=-*#" * 1_250], ids=["equals", "underscores", "mixed"])
+def test_a_long_row_of_symbols_is_fast(row):
+    # Without a fix, 5,000 of the same symbol take seconds, and twice as many take four times as long
+    text = f"Gary Mason called.\n{row}\nHelen Whitfield called."
+    start = time.perf_counter()
+
+    result = redact([text])
+
+    assert time.perf_counter() - start < 0.5
+    # The row itself comes back unchanged, and the names after it are still in the right place
+    assert result.texts == [f"[PERSON_1] called.\n{row}\n[PERSON_2] called."]
+
+
+def test_only_long_rows_of_symbols_are_hidden_from_the_model():
+    assert without_symbol_rows("a" + "=" * 40 + "b") == "a" + " " * 40 + "b"
+    assert without_symbol_rows("a" + "=" * 39 + "b") == "a" + "=" * 39 + "b"
+    # Letters, digits and line breaks are never touched
+    assert without_symbol_rows("x" * 50 + "1" * 50 + "\n" * 50) == "x" * 50 + "1" * 50 + "\n" * 50
+
+
 def test_no_words_of_a_text_stay_in_memory():
     text = "Please call Zbyrandolph Quixwell at zq.unique77@example.com or 01632 960918."
 
@@ -106,9 +189,19 @@ def test_no_words_of_a_text_stay_in_memory():
         assert word not in MODELS["en"].vocab.strings
 
 
-def test_a_text_that_fails_does_not_break_the_next_one():
-    with pytest.raises(ValueError):
-        find_names(["Gary Mason called.", "a " * 500_001], "en")
+def test_a_text_that_fails_does_not_break_the_next_one(monkeypatch):
+    model = MODELS["en"]
+
+    class BrokenModel:
+        memory_zone = model.memory_zone
+
+        def pipe(self, texts):
+            raise ValueError()
+
+    with monkeypatch.context() as broken:
+        broken.setitem(name_detector.MODELS, "en", BrokenModel())
+        with pytest.raises(ValueError):
+            find_names(["Gary Mason called."], "en")
 
     assert found("Gary Mason called.", "en") == [("PERSON", "Gary Mason")]
 
