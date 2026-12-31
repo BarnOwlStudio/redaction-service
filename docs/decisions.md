@@ -100,6 +100,12 @@ Two detectors, and anything either one finds is hidden:
 
 There is no login, so it runs on a private network only. Each project runs its **own copy** next to its own application: private networks usually stop at the project, and data from different projects stays apart.
 
+**The test page at `/docs` gets its files from us** (`fastapi-offline`, 2026-12-31). FastAPI makes this page with Swagger, and by default the browser loads the script from a public download site, in whatever version is the newest. If someone changed that script, it could read the text that people paste.
+
+- **Why not a fixed version with a fingerprint:** FastAPI has no setting for the fingerprint, so we would have to maintain that part ourselves.
+- **Why not a page of our own:** then we would have to change it along with the endpoint.
+- **`/redoc` is off:** a second page with the same information.
+
 ## 7. CI and releases
 
 - **CI (built):** the tests run on every push to `main` or `dev` and on every pull request.

@@ -1,12 +1,15 @@
-from fastapi import FastAPI, Request
+from fastapi import Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi_offline import FastAPIOffline
 
 from app.schemas import RedactionRequest, RedactionResponse
 from app.redaction.redactor import redact
 from app.redaction.unsupported_language_error import UnsupportedLanguageError
 
-app = FastAPI()
+# The same as FastAPI(), but the page at /docs gets its scripts from us instead of from another website: people paste
+# text on that page. /redoc is a second page with the same information, so it is off.
+app = FastAPIOffline(redoc_url=None)
 
 @app.exception_handler(RequestValidationError)
 def rejected_request(request: Request, error: RequestValidationError) -> JSONResponse:
