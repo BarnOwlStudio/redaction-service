@@ -91,8 +91,11 @@ def test_finds_only_the_address(text, expected):
 
 def the_model_finds(monkeypatch, *names: tuple[str, str]):
     """The model finds each (type, name) at the first place in a text."""
-    def find(text, language):
+    def find_in(text):
         return [PiiMatch(type, text.index(name), text.index(name) + len(name)) for type, name in names if name in text]
+
+    def find(texts, language):
+        return [find_in(text) for text in texts]
 
     monkeypatch.setattr(redactor, "find_names", find)
 

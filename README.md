@@ -109,7 +109,7 @@ Then open http://127.0.0.1:8000/docs to try it in the browser.
 
 The first time, it builds the image, which downloads the language models (about 1.5 GB). Changes in `app/` are picked up by themselves.
 
-The image itself listens on port 8000, or on the port in the environment variable `PORT`. It needs about 3 GB of memory: the three models alone take 2.3 GB. The models read one text at a time, so many large requests at once don't need more memory, but they do wait for each other: 8 requests of 57,000 characters took 10 seconds together.
+The image itself listens on port 8000, or on the port in the environment variable `PORT`. It needs about 3 GB of memory: the three models alone take 2.3 GB. The models read one large text at a time, so many large requests at once don't need more memory, but they do wait for each other: 8 requests of 57,000 characters took 10 seconds together. Short texts are read in groups: 750 short texts in one request take about 1 second.
 
 ## Run it without Docker
 
