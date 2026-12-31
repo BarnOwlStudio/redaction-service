@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -74,3 +75,20 @@ def test_a_rejected_request_never_repeats_the_text(body, caplog, capfd):
     for place in (response.text, caplog.text, printed.out, printed.err):
         assert "Mason" not in place
         assert "900412" not in place
+
+
+def test_the_docs_page_uses_nothing_from_another_website():
+    # People paste text on this page, and a script from another website could read it
+    page = client.get("/docs")
+    files = re.findall(r'(?:src|href)="([^"]*)"', page.text)
+
+    assert page.status_code == 200
+    # Every address of another website has // in it
+    assert "//" not in page.text
+    assert [file.split(".")[-1] for file in files] == ["css", "png", "js"]
+    assert [client.get(file).status_code for file in files] == [200, 200, 200]
+
+
+def test_there_is_no_second_docs_page():
+    # FastAPI makes this one by itself, also with a script from another website
+    assert client.get("/redoc").status_code == 404

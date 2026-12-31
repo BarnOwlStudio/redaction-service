@@ -86,19 +86,33 @@ Two detectors, and anything either one finds is hidden:
   - **Measured on 22 public council minutes (2026-12-29):** 162 of 182 addresses hidden, it was 128. No extra words hidden by mistake. We looked at these documents while making the rule, so on others it can do worse.
 - **Known gaps,** on our two invented meeting notes: 37 of 37 names hidden in English, 34 of 37 in Polish. Some company names and Polish names with another ending are missed. More scores are in the README.
 
-**One group at a time, and nothing is remembered** (measured on 2026-12-29, groups on 2026-12-31):
+**One group at a time, and nothing is remembered** (measured on 2026-12-29 and 2026-12-31):
 
 - **Short texts are read in groups** of at most 5,000 characters together (`groups` in `name_detector.py`). Starting the model for every text apart is slow: 750 short texts took 2.5 seconds, and now 0.9.
   - **Same result:** the 22 council minutes, whole, line by line and cut in random pieces, gave exactly the same texts and mapping as before.
   - **Why not larger groups:** they are hardly faster, but they need more memory.
-  - **What it doesn't solve:** one long text takes as long as before, and large requests still wait for each other.
-- **The models read one group at a time,** and a text of more than 5,000 characters is a group of its own. Four requests of 57,000 characters at once needed more than 3 GB, and the service stopped. Now 8 at once stay at 2.5 GB. They wait for each other, but at the same time they would have to share the processor anyway.
+- **A long text is read in pieces** of at most 20,000 characters (`pieces` in `name_detector.py`), preferably cut at an empty line. The text itself is small, but the model needs about 3 MB for every 1,000 characters it reads at once. A text of 400,000 characters needed 3.8 GB, and now 2.4, as much as a short one.
+  - **Why not a maximum length:** how much fits depends on the memory that someone gives the service, and how long a document may be is up to the application. With pieces, nothing has to be refused and nobody has to choose a setting.
+  - **Each next piece starts 200 characters before the cut** (`OVERLAP`). A line can break in the middle of a name, so a cut can be inside one. Without the overlap, the last name was still hidden in 135 of 150 names that we cut on purpose; with it in 149, as many as without a cut. Cutting only at the end of a sentence doesn't solve it: "Mr. Mason" has a dot too, and lists have no sentences.
+  - **Same result:** all 22 council minutes gave exactly the same text and mapping as when they were read as a whole.
+  - **What it doesn't solve:** time. 1,200,000 characters take about a minute.
+- **The models read one group at a time,** and a piece of more than 5,000 characters is a group of its own. Before, four requests of 57,000 characters at once needed more than 3 GB, and the service stopped. Reading at the same time would hardly be faster, because they would have to share the processor.
+- **Requests take turns, in a fair queue** (`fair_lock.py`). After each group, a request goes to the back of the queue. While a text of 400,000 characters was running, a short text waited 0.3 seconds instead of 5.4.
+  - **Why our own lock:** with Python's `Lock` it is not defined who goes next. It went well in our tests, but a request could be passed over.
+  - **The price:** a long text takes longer when other requests come in between.
+- **Long rows of symbols are hidden from the model** (`==========`, from 40 symbols). spaCy needed 9 seconds for 8,000 of them, and four times as long for twice as many. There is never a name in them, and in the result they stay as they were.
 - **`MALLOC_ARENA_MAX=1` in the Dockerfile is part of this.** Without it, every thread keeps its own memory, and 8 at once still stopped the service.
 - **spaCy forgets the words of a text when it is done** (`memory_zone`). Before, it kept every new word, also names, until the service stopped. Results and speed stay the same.
 
 ## 6. Not a public service
 
 There is no login, so it runs on a private network only. Each project runs its **own copy** next to its own application: private networks usually stop at the project, and data from different projects stays apart.
+
+**The test page at `/docs` gets its files from us** (`fastapi-offline`, 2026-12-31). FastAPI makes this page with Swagger, and by default the browser loads the script from a public download site, in whatever version is the newest. If someone changed that script, it could read the text that people paste.
+
+- **Why not a fixed version with a fingerprint:** FastAPI has no setting for the fingerprint, so we would have to maintain that part ourselves.
+- **Why not a page of our own:** then we would have to change it along with the endpoint.
+- **`/redoc` is off:** a second page with the same information.
 
 ## 7. CI and releases
 
