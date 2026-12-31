@@ -77,7 +77,13 @@ Two detectors, and anything either one finds is hidden:
   - **Only whole words with the same capitals,** of at least 3 letters. Never a title ("Mrs", "Pan") or a common word ("Will", "van"). So "Will" from "Will Turner" is only hidden where spaCy finds it.
   - **A wrong hit spreads too.** If spaCy takes a word for a name by mistake, that word is now hidden everywhere. The English model does this with 16 of the 24 trades we tried ("Bricklayer", "Plumber"). **A caller that knows such words puts them back itself,** with the mapping: this service does not know what a text is about, so it stays usable for every project.
   - **Still missed:** other endings (Polish "Kowalskiego" after "Kowalski") and names in capitals only ("MASON").
-- **Known gaps,** on our two invented meeting notes: 35 of 37 names hidden in English, 32 of 37 in Polish (0.3.0). Dutch has not been measured. Mostly house numbers and postcodes are missed, and some company names. Rules and training come later.
+- **House numbers and postcodes have their own rule** (`address_detector.py`). spaCy finds the street or the town, but not `14` and `ZZ99 9ZZ`, and together those still point to one house.
+  - **Streets** are recognised by a word like "Road", "-straat" or "ul.", together with a house number. Words that are also ordinary words ("Hill", "Drive") only count after a number. If spaCy found the place, a number right after it counts too.
+  - **Postcodes** by their fixed form. A Polish one only with a town after it, because `10-150` can be anything.
+  - **One placeholder for a whole address,** also over several lines, so a caller puts it back in one piece. "Manchester, Leeds" stays two.
+  - **Dates and times stay readable:** a year, a month or "uur" after a street is not a house number. Checked for every day of a year, in three languages.
+  - **Measured on 22 public council minutes (2026-12-29):** 162 of 182 addresses hidden, it was 128. No extra words hidden by mistake. We looked at these documents while making the rule, so on others it can do worse.
+- **Known gaps,** on our two invented meeting notes: 37 of 37 names hidden in English, 34 of 37 in Polish. Some company names and Polish names with another ending are missed. More scores are in the README.
 
 **One text at a time, and nothing is remembered** (measured on 2026-12-29):
 

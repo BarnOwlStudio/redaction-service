@@ -1,5 +1,6 @@
 import re
 
+from app.redaction.detectors.address_detector import street_and_town
 from app.redaction.detectors.name_detector import MODELS
 from app.redaction.pii_match import PiiMatch
 
@@ -16,13 +17,17 @@ TITLES = {
 def search_terms(type: str, name: str, language: str) -> list[str]:
     """What to search for once a name is found. People are often called by one name, so for a person every part counts:
     "Gary Mason" gives "Gary Mason", "Gary" and "Mason". Companies and places only count as a whole: from
-    "Juniper Interiors", hiding every "Interiors" goes too far."""
+    "Juniper Interiors", hiding every "Interiors" goes too far. From an address with a number, also the
+    street and the town count: "Kerkstraat 5" gives "Kerkstraat"."""
     terms = []
 
     if any(letter.isupper() for letter in name):
         terms.append(name)
         # "Gary Mason's" and "Juniper Interiors'" are the same name without the ending
         terms.append(re.sub(r"['’]s?$", "", name))
+
+    if type == "ADDRESS":
+        terms.extend(street_and_town(name))
 
     if type == "PERSON":
         for word in name.split():
