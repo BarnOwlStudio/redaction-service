@@ -1,5 +1,6 @@
 import re
 
+from app.redaction.detectors.address_detector import street_and_town
 from app.redaction.detectors.name_detector import MODELS
 from app.redaction.pii_match import PiiMatch
 
@@ -16,11 +17,17 @@ TITLES = {
 def search_terms(type: str, name: str, language: str) -> list[str]:
     """What to search for once a name is found. People are often called by one name, so for a person every part counts:
     "Gary Mason" gives "Gary Mason", "Gary" and "Mason". Companies and places only count as a whole: from
-    "Juniper Interiors", hiding every "Interiors" goes too far."""
+    "Juniper Interiors", hiding every "Interiors" goes too far. From an address with a number, also the
+    street and the town count: "Kerkstraat 5" gives "Kerkstraat"."""
     terms = []
 
     if any(letter.isupper() for letter in name):
         terms.append(name)
+        # "Gary Mason's" and "Juniper Interiors'" are the same name without the ending
+        terms.append(re.sub(r"['’]s?$", "", name))
+
+    if type == "ADDRESS":
+        terms.extend(street_and_town(name))
 
     if type == "PERSON":
         for word in name.split():
@@ -49,8 +56,9 @@ def find_repeats(text: str, terms: dict[str, str]) -> list[PiiMatch]:
         if term.split()[0] not in text:
             continue
 
-        # \s+ because a line can break in the middle of a name. (?<!\w) and (?!\w): no letter or digit around it
-        pattern = r"(?<!\w)" + r"\s+".join(words) + r"(?!\w)"
+        # \s+ because a line can break in the middle of a name. [^\W_] is a letter or digit: there can't be one around
+        # the name. An underscore is fine (_Mason_, offer_Mason.pdf), but \w counts it as a letter.
+        pattern = r"(?<![^\W_])" + r"\s+".join(words) + r"(?![^\W_])"
 
         for found in re.finditer(pattern, text):
             matches.append(PiiMatch(type, found.start(), found.end()))

@@ -2,6 +2,8 @@
 # in private/) can never end up in the image by accident.
 *
 !requirements.txt
+!requirements-test.txt
 !LICENSE
 !app
 **/__pycache__
+**/*.md

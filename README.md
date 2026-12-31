@@ -2,7 +2,7 @@
 
 A small web service that replaces personal data in text with placeholders, so the text can be sent to a third party (such as an AI provider) without the personal data in it.
 
-> **Early version: names, companies and addresses are regularly missed.** In our two invented test documents, about 1 in 8 stayed visible. Do not rely on it for real personal data yet.
+> **Early version: names, companies and addresses are regularly missed.** In 22 public council minutes, about 1 in 14 stayed visible (see [Current standings](#current-standings)). Do not rely on it for real personal data yet.
 
 ## How it works
 
@@ -25,7 +25,30 @@ You send one or more texts. You get back the same texts with placeholders, plus 
 ```
 
 - All texts in one request share the same placeholders: the same name gets the same placeholder everywhere.
+- Two things in a text can change. Half an emoji (from a text that was cut off) is not a valid character: it comes back as `�`. And accents get their normal form: `é` as one character, instead of an `e` and a separate accent. That looks the same, but a program that compares the texts can see the difference.
 - To put the originals back later, use the mapping. The service does not do this for you, because each application decides for itself what may come back.
+- A wrong request gets status 422. The answer says where and what is wrong, but never repeats your text: `{"detail": [{"type": "missing", "loc": ["body", "texts"], "msg": "Field required"}]}`
+
+### When a request is refused
+
+A refused request gets status 422 and this JSON, which any programming language can read:
+
+```json
+{
+  "detail": [
+    {
+      "type": "unsupported_language",
+      "loc": ["body", "texts"],
+      "msg": "The language of the texts is not supported"
+    }
+  ]
+}
+```
+
+- **Check `type` in your code, not `msg`:** the type stays the same, the message can change.
+- **`unsupported_language`** means that the texts together are clearly in another language than English, Polish or Dutch. Names in them would stay visible, so nothing is redacted: treat the texts as "not safe to send".
+- **Every other `type`** means that the request itself is wrong, for example `missing` if there is no `texts`.
+- **Not every other language is noticed.** A short text ("Elektriker"), a list of names, one foreign paragraph in a long text, or a language that looks very much like one of ours (Afrikaans) goes through.
 
 ## What it redacts
 
@@ -33,12 +56,38 @@ You send one or more texts. You get back the same texts with placeholders, plus 
 |---|---|---|---|
 | `EMAIL` | email addresses | regex | yes |
 | `PHONE` | phone numbers | regex and a phone number library | yes |
-| `ADDRESS` | postcodes | regex | no |
-| `ADDRESS` | towns, some streets | NER | yes |
+| `ADDRESS` | streets with a house number, postcodes | regex | yes |
+| `ADDRESS` | towns, other streets | NER | yes |
 | `PERSON` | names of people | NER | yes |
 | `COMPANY` | names of companies | NER | yes |
 
 NER (Named Entity Recognition) is a language model that marks which words in a text are names. Target languages: English, Polish and Dutch.
+
+## Current standings
+
+How much personal data the service hides today: version 0.3.0 plus the address rule, measured on 2026-12-29.
+
+| | English | Dutch | Polish | Total |
+|---|---|---|---|---|
+| People | 151 of 151 | 95 of 99 | 89 of 92 | **98%** |
+| Companies | 18 of 21 | 32 of 44 | 4 of 4 | **78%** |
+| Addresses | 67 of 79 | 37 of 42 | 58 of 61 | **89%** |
+| Emails | 16 of 16 | 15 of 15 | 4 of 4 | **100%** |
+| Phone numbers | not in the texts | 1 of 5 | not in the texts | **1 of 5** |
+
+- **Measured on:** 1 to 2 pages from each of 22 public council minutes (11 English, 4 Dutch, 7 Polish). They contain real people, so they are not in this repo. Most of the emails were added by us.
+- **How it counts:** something is only hidden if every word of it is hidden. A name that appears five times counts five times. Towns count as addresses, schools and clubs as companies.
+- **Not final:** the right answers were marked by hand and still have to be checked by a second person.
+- **Addresses were 70% before the address rule.** Still missed: names of houses and neighbourhoods ("Rose Cottage"), and a house number without its street ("my neighbour at number 29").
+- **Phone numbers are hardly tested here.** The four that were missed are Dutch local numbers without an area code.
+- **Also hidden by mistake:** 322 words in English, 66 in Dutch and 120 in Polish. Often titles ("Cllr") and words like "committee", but also the time "7.00pm".
+
+### Rules that don't work for Polish
+
+We tried these two and left them out, because they hid ordinary words:
+
+- **The word after a title is a name:** also hid "Dyrektor" in "Pani Dyrektor" (8 words).
+- **Find a Polish name with another ending:** also hid the ordinary word "Skarżący" (5 words). Together the two rules make each other worse: 16 words.
 
 ## Privacy rules
 
@@ -60,7 +109,7 @@ Then open http://127.0.0.1:8000/docs to try it in the browser.
 
 The first time, it builds the image, which downloads the language models (about 1.5 GB). Changes in `app/` are picked up by themselves.
 
-The image itself listens on port 8000, or on the port in the environment variable `PORT`. It needs about 3 GB of memory: the three models alone take 2.3 GB.
+The image itself listens on port 8000, or on the port in the environment variable `PORT`. It needs about 3 GB of memory: the three models alone take 2.3 GB. The models read one large text at a time, so many large requests at once don't need more memory, but they do wait for each other: 8 requests of 57,000 characters took 10 seconds together. Short texts are read in groups: 750 short texts in one request take about 1 second.
 
 ## Run it without Docker
 
@@ -78,7 +127,7 @@ python -m venv .venv
 Start the service:
 
 ```powershell
-.venv\Scripts\fastapi dev app/main.py
+.venv\Scripts\python -m uvicorn app.main:app --reload
 ```
 
 Then open http://127.0.0.1:8000/docs to try it in the browser.
@@ -102,7 +151,8 @@ Then Smart App Control is on. This part of Windows 11 blocks program files that 
 | `app/main.py` | The web endpoint |
 | `app/schemas.py` | The request and response |
 | `app/redaction/redactor.py` | Combines what the detectors found and puts in the placeholders |
-| `app/redaction/detectors/` | Find personal data in a text: one file per method (regex, NER, repeats of a found name) |
+| `app/redaction/detectors/` | Find personal data in a text: one file per method (regex, addresses, NER, repeats of a found name) |
+| `app/redaction/detectors/addresses/` | What addresses look like: one file per country, and [how to add one](app/redaction/detectors/addresses/README.md) |
 | `tests/` | The tests |
 | `docs/decisions.md` | What was decided and why, and what still has to be built |
 
@@ -113,6 +163,10 @@ Calls go one way: `main` → `redactor` → `detectors`. Nothing in `app/redacti
 ```powershell
 docker compose run --rm test
 ```
+
+Without Docker, install `requirements-test.txt` instead of `requirements.txt`, and run `.venv\Scripts\python -m pytest`.
+
+**After a change in one of the requirements files,** add `--build`, otherwise Docker keeps using the old libraries: `docker compose run --rm --build test`.
 
 Use only invented names, addresses and phone numbers in tests and examples.
 

@@ -154,7 +154,7 @@ def test_find_placeholders(text, expected):
 )
 def test_redact_never_reuses_a_placeholder_that_is_already_in_a_text(monkeypatch, texts, expected, mapping):
     # Reusing it would put the wrong name back later
-    monkeypatch.setattr(redactor, "find_names", lambda text, language: [])
+    monkeypatch.setattr(redactor, "find_names", lambda texts, language: [[] for _ in texts])
 
     result = redact(texts)
 
@@ -174,8 +174,24 @@ def test_redact_never_reuses_a_placeholder_that_is_already_in_a_text(monkeypatch
 def test_redact_leaves_a_placeholder_alone_when_the_model_calls_it_a_name(monkeypatch, name, expected, mapping):
     text = "Mail [PERSON_1] Mason today." if "Mason" in name else "Mail [PERSON_1] today."
     start = text.index(name)
-    monkeypatch.setattr(redactor, "find_names", lambda text, language: [person(start, start + len(name))])
+    monkeypatch.setattr(redactor, "find_names", lambda texts, language: [[person(start, start + len(name))]])
 
+    result = redact([text])
+
+    assert result.texts == [expected]
+    assert result.mapping == mapping
+
+
+@pytest.mark.parametrize(
+    "text, expected, mapping",
+    [
+        ("[PERSON_1] 202-555-0143", "[PERSON_1] [PHONE_1]", {"[PHONE_1]": "202-555-0143"}),
+        ("[PERSON_3]: 612 345 678", "[PERSON_3]: [PHONE_1]", {"[PHONE_1]": "612 345 678"}),
+        ("[PERSON_1]07700 900412", "[PERSON_1][PHONE_1]", {"[PHONE_1]": "07700 900412"}),
+        ("[ORDER_600700800] is ready", "[ORDER_600700800] is ready", {}),
+    ],
+)
+def test_redact_keeps_a_placeholder_whole_next_to_a_phone_number(text, expected, mapping):
     result = redact([text])
 
     assert result.texts == [expected]
@@ -184,8 +200,8 @@ def test_redact_leaves_a_placeholder_alone_when_the_model_calls_it_a_name(monkey
 
 def the_model_finds(monkeypatch, *names: tuple[str, str]):
     """The model only finds a (type, name) at the start of a text, and misses it everywhere else."""
-    def find(text, language):
-        return [PiiMatch(type, 0, len(name)) for type, name in names if text.startswith(name)]
+    def find(texts, language):
+        return [[PiiMatch(type, 0, len(name)) for type, name in names if text.startswith(name)] for text in texts]
 
     monkeypatch.setattr(redactor, "find_names", find)
 
@@ -284,7 +300,7 @@ def test_redact_keeps_contacts_out_of_names(monkeypatch, name, expected, mapping
     # The caller may put names back but not emails, so an email may never end up inside a PERSON.
     # The language model is replaced: these are the mistakes it can make, not the ones it makes on this text.
     text = f"Mail {name} today."
-    monkeypatch.setattr(redactor, "find_names", lambda text, language: [person(5, 5 + len(name))])
+    monkeypatch.setattr(redactor, "find_names", lambda texts, language: [[person(5, 5 + len(name))]])
 
     result = redact([text])
 
@@ -297,6 +313,24 @@ def test_redact_shares_placeholders_between_texts():
 
     assert result.texts == ["Call [PHONE_1].", "Call [PHONE_2] or [PHONE_1]."]
     assert result.mapping == {"[PHONE_1]": "07700 900412", "[PHONE_2]": "01632 960918"}
+
+
+def test_redact_gives_accents_their_normal_form(monkeypatch):
+    # é can be one character, or an e and a separate accent. They look the same, but the models only know the first one
+    the_model_finds(monkeypatch, ("PERSON", "René"))
+
+    result = redact(["René called about the cafe\u0301 of 45 m²", "Ask Rene\u0301, rene\u0301@example.com"])
+
+    assert result.texts == ["[PERSON_1] called about the café of 45 m²", "Ask [PERSON_1], [EMAIL_1]"]
+    assert result.mapping == {"[PERSON_1]": "René", "[EMAIL_1]": "rené@example.com"}
+
+
+def test_redact_replaces_half_an_emoji():
+    # Half an emoji, from a text that was cut off, can't be read by spaCy and can't be sent back
+    result = redact(["Call 07700 900412 \ud83d", "\ude00 it was fine", "A whole one: \U0001f600"])
+
+    assert result.texts == ["Call [PHONE_1] \ufffd", "\ufffd it was fine", "A whole one: \U0001f600"]
+    assert result.mapping == {"[PHONE_1]": "07700 900412"}
 
 
 def test_redact_starts_over_for_every_request():

@@ -1,6 +1,10 @@
+import threading
+import time
+
 import pytest
 
-from app.redaction.detectors.name_detector import detect_language, find_names
+from app.redaction.detectors import name_detector
+from app.redaction.detectors.name_detector import GROUP_SIZE, MODELS, find_names, groups
 from app.redaction import redactor
 from app.redaction.redactor import redact
 
@@ -11,25 +15,8 @@ DUTCH = "Jan de Vries woont in Utrecht en werkt sinds maandag voor Philips."
 
 def found(text: str, language: str) -> list[tuple[str, str]]:
     """What was found, as (type, the words themselves): easier to read than positions."""
-    return [(match.type, text[match.start:match.end]) for match in find_names(text, language)]
-
-
-@pytest.mark.parametrize(
-    "texts, language",
-    [
-        pytest.param([ENGLISH], "en", id="English"),
-        pytest.param([POLISH], "pl", id="Polish"),
-        pytest.param(["Prosze o kontakt z klientem, to jest pilne i nie moze czekac."], "pl", id="Polish without accents"),
-        pytest.param(["The meeting with Agnieszka Wróblewicz is on Monday, and she will bring the plans."], "en",
-                     id="English with a Polish name"),
-        pytest.param([DUTCH], "nl", id="Dutch"),
-        pytest.param(["Elektryk", POLISH], "pl", id="all texts count together"),
-        pytest.param([], "en", id="no texts"),
-        pytest.param([""], "en", id="an empty text"),
-    ],
-)
-def test_detect_language(texts, language):
-    assert detect_language(texts) == language
+    [matches] = find_names([text], language)
+    return [(match.type, text[match.start:match.end]) for match in matches]
 
 
 @pytest.mark.parametrize(
@@ -57,7 +44,104 @@ def test_dates_and_amounts_are_not_names():
 
 @pytest.mark.parametrize("language", ["en", "pl", "nl"])
 def test_an_empty_text_has_no_names(language):
-    assert find_names("", language) == []
+    assert find_names([""], language) == [[]]
+
+
+@pytest.mark.parametrize(
+    "texts, expected",
+    [
+        pytest.param([], [], id="no texts"),
+        pytest.param(["one"], [["one"]], id="one text"),
+        pytest.param(["one", "two"], [["one", "two"]], id="they fit exactly"),
+        pytest.param(["one", "two", "3"], [["one", "two"], ["3"]], id="one character too many"),
+        pytest.param(["one", "", "two", ""], [["one", "", "two", ""]], id="empty texts keep their place"),
+        pytest.param(["far too long", "a", "b"], [["far too long"], ["a", "b"]], id="a long text first"),
+        pytest.param(["a", "far too long", "b"], [["a"], ["far too long"], ["b"]], id="a long text in the middle"),
+        pytest.param(["far too long", "even longer than that"], [["far too long"], ["even longer than that"]],
+                     id="two long texts"),
+    ],
+)
+def test_groups(monkeypatch, texts, expected):
+    monkeypatch.setattr(name_detector, "GROUP_SIZE", 6)
+
+    assert list(groups(texts)) == expected
+
+
+@pytest.mark.parametrize("language, sentence", [("en", ENGLISH), ("pl", POLISH), ("nl", DUTCH)])
+def test_a_group_gives_the_same_names_as_one_text_at_a_time(language, sentence):
+    long = (sentence + " ") * (GROUP_SIZE // len(sentence) + 1)
+    texts = ["", sentence, "Notes", long, sentence.split()[0], "\n" + sentence, ""] + [sentence[i:] for i in range(60)]
+
+    one_at_a_time = [find_names([text], language)[0] for text in texts]
+
+    assert find_names(texts, language) == one_at_a_time
+
+
+def test_many_short_texts_start_the_model_once(monkeypatch):
+    # Starting it for every text made 1,000 short texts three times as slow
+    started = []
+    model = MODELS["en"]
+
+    class CountingModel:
+        memory_zone = model.memory_zone
+
+        def pipe(self, texts):
+            started.append(len(texts))
+            return model.pipe(texts)
+
+    monkeypatch.setitem(name_detector.MODELS, "en", CountingModel())
+
+    find_names(["Gary Mason called."] * 100, "en")
+
+    assert started == [100]
+
+
+def test_no_words_of_a_text_stay_in_memory():
+    text = "Please call Zbyrandolph Quixwell at zq.unique77@example.com or 01632 960918."
+
+    assert ("PERSON", "Zbyrandolph Quixwell") in found(text, "en")
+
+    # spaCy remembers every word it sees, until the service stops
+    for word in ["Zbyrandolph", "Quixwell", "zq.unique77@example.com", "960918"]:
+        assert word not in MODELS["en"].vocab.strings
+
+
+def test_a_text_that_fails_does_not_break_the_next_one():
+    with pytest.raises(ValueError):
+        find_names(["Gary Mason called.", "a " * 500_001], "en")
+
+    assert found("Gary Mason called.", "en") == [("PERSON", "Gary Mason")]
+
+
+def test_the_models_read_one_group_at_a_time(monkeypatch):
+    # Several large texts at once need so much memory that the service stops
+    busy = []
+    most_at_once = []
+    model = MODELS["en"]
+
+    class SlowModel:
+        memory_zone = model.memory_zone
+
+        def pipe(self, texts):
+            busy.append(texts)
+            most_at_once.append(len(busy))
+            time.sleep(0.05)
+            busy.pop()
+            return [model.make_doc(text) for text in texts]
+
+    monkeypatch.setitem(name_detector.MODELS, "en", SlowModel())
+    threads = [threading.Thread(target=find_names, args=(["Gary Mason called."], "en")) for _ in range(5)]
+
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert most_at_once == [1, 1, 1, 1, 1]
+
+
+def test_a_name_does_not_include_the_line_break_after_it():
+    assert found("Philips\r\nJan de Vries\r\n", "nl") == [("COMPANY", "Philips"), ("PERSON", "Jan de Vries")]
 
 
 def test_positions_are_right_on_a_later_line():
@@ -98,6 +182,12 @@ def test_redact_hides_a_name_the_model_misses_the_second_time():
     assert "Whitfield" not in result.texts[0]
 
 
+def test_redact_hides_names_with_separate_accents():
+    text = "Rene\u0301 Bakker belt maandag met Jose\u0301 de Vries over het dak, en dat is klaar."
+
+    assert redact([text]).texts == ["[PERSON_1] belt maandag met [PERSON_2] over het dak, en dat is klaar."]
+
+
 def test_redact_picks_the_polish_model_by_itself():
     [redacted] = redact([POLISH]).texts
 
@@ -107,9 +197,20 @@ def test_redact_picks_the_polish_model_by_itself():
 
 def test_redact_uses_one_language_for_all_texts(monkeypatch):
     # "Elektryk" alone is too short to recognise as Polish, but the other text makes it clear
-    languages = []
-    monkeypatch.setattr(redactor, "find_names", lambda text, language: languages.append(language) or [])
+    asked = []
+
+    def find(texts, language):
+        asked.append((texts, language))
+        return [[] for _ in texts]
+
+    monkeypatch.setattr(redactor, "find_names", find)
 
     redact(["Elektryk", POLISH])
 
-    assert languages == ["pl", "pl"]
+    assert asked == [(["Elektryk", POLISH], "pl")]
+
+
+def test_redact_puts_the_names_in_the_right_text():
+    texts = ["Notes of Monday", "Gary Mason called.", "", "Helen Whitfield called.", "Nothing new"]
+
+    assert redact(texts).texts == ["Notes of Monday", "[PERSON_1] called.", "", "[PERSON_2] called.", "Nothing new"]

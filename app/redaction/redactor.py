@@ -1,9 +1,12 @@
 import re
+import unicodedata
 
 from app.redaction.pii_match import PiiMatch
 from app.redaction.redaction_result import RedactionResult
+from app.redaction.detectors.address_detector import find_addresses, whole_addresses
 from app.redaction.detectors.regex_detector import find_emails_and_phones
-from app.redaction.detectors.name_detector import detect_language, find_names
+from app.redaction.detectors.language_detector import detect_language
+from app.redaction.detectors.name_detector import find_names
 from app.redaction.detectors.repeat_detector import find_repeats, search_terms
 
 # Every capital letter in Latin, Greek and Cyrillic, also with accents (Ó, Ł)
@@ -12,9 +15,17 @@ CAPITALS = "".join(filter(str.isupper, map(chr, range(0x530))))
 # What placeholders look like: [PERSON_1]. Any word in capitals counts, so it does not depend on the language
 PLACEHOLDER = re.compile(rf"\[[{CAPITALS}]+_\d+]")
 
+# Many emoji are stored in two halves. A program that cuts a text off can leave one half behind: that is not a valid
+# character, so spaCy can't read it, and it can't be sent back.
+HALF_CHARACTER = re.compile("[\ud800-\udfff]")
+
 def redact(texts: list[str]) -> RedactionResult:
     """Takes unredacted texts and returns them redacted, together with the mapping to restore them.
-    Example: ["Call 07700 900412."] -> texts=["Call [PHONE_1]."], mapping={"[PHONE_1]": "07700 900412"}"""
+    Example: ["Call 07700 900412."] -> texts=["Call [PHONE_1]."], mapping={"[PHONE_1]": "07700 900412"}
+    Raises an UnsupportedLanguageError if the texts are clearly not in English, Polish or Dutch."""
+
+    # First make every text readable for the models. All positions below are positions in these texts.
+    texts = [readable(text) for text in texts]
 
     # A text can already contain placeholders, if someone redacted it before. Look in all texts before handing out the
     # first one: they share one mapping, so a [PERSON_1] in the last text counts for the first text too.
@@ -29,13 +40,14 @@ def redact(texts: list[str]) -> RedactionResult:
     names_per_text = []
     terms = {}
 
-    for text in texts:
+    # Finds people, businesses and places, for all texts together: that is much faster if there are many.
+    for text, found_names in zip(texts, find_names(texts, language)):
 
         # Finds emails and phone numbers, returns their position.
-        contacts = merge_overlaps(find_emails_and_phones(text))
+        contacts = merge_overlaps(find_emails_and_phones(without_placeholders(text)))
 
-        # Finds names, people and businesses, returns their position.
-        names = cut_out(text, find_names(text, language), protected(text, contacts))
+        # Adds the addresses, and keeps emails and phone numbers out of the names.
+        names = cut_out(text, find_addresses(text) + found_names, protected(text, contacts))
 
         contacts_per_text.append(contacts)
         names_per_text.append(names)
@@ -55,6 +67,7 @@ def redact(texts: list[str]) -> RedactionResult:
 
         # Merges all overlaps in the matches, if there are any, and sorts them by position.
         matches = merge_overlaps(contacts + names + repeats)
+        matches = whole_addresses(text, matches)
 
         new_text = ""
         position = 0
@@ -75,6 +88,11 @@ def redact(texts: list[str]) -> RedactionResult:
         mapping[placeholder] = original
 
     return RedactionResult(redacted, mapping)
+
+def readable(text: str) -> str:
+    """Half an emoji becomes the usual sign for a broken character. Accents get their normal form (NFC): é can be stored
+    as one character, or as an e and a separate accent. They look the same, but the models only know the first one."""
+    return unicodedata.normalize("NFC", HALF_CHARACTER.sub("\ufffd", text))
 
 def merge_overlaps(matches: list[PiiMatch]) -> list[PiiMatch]:
     """Turns matches that overlap into one, so no part of the text is replaced twice."""
@@ -101,6 +119,11 @@ def protected(text: str, contacts: list[PiiMatch]) -> list[PiiMatch]:
 def find_placeholders(text: str) -> list[PiiMatch]:
     """Where the placeholders are that were already in the text."""
     return [PiiMatch("PLACEHOLDER", found.start(), found.end()) for found in PLACEHOLDER.finditer(text)]
+
+def without_placeholders(text: str) -> str:
+    """The text with line breaks instead of its placeholders. Otherwise the 1 of "[PERSON_1] 202-555-0143" is taken for
+    a part of the phone number. Equally many, so the positions stay the same."""
+    return PLACEHOLDER.sub(lambda found: "\n" * len(found.group()), text)
 
 def cut_out(text: str, names: list[PiiMatch], others: list[PiiMatch]) -> list[PiiMatch]:
     """The names without the other matches inside them. A caller may put names back but not emails, so an email must
