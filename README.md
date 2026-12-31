@@ -39,14 +39,14 @@ A refused request gets status 422 and this JSON, which any programming language 
     {
       "type": "unsupported_language",
       "loc": ["body", "texts"],
-      "msg": "Only texts in English, Polish and Dutch can be redacted"
+      "msg": "The language of the texts is not supported"
     }
   ]
 }
 ```
 
 - **Check `type` in your code, not `msg`:** the type stays the same, the message can change.
-- **`unsupported_language`** means that the texts together are clearly in another language. Names in them would stay visible, so nothing is redacted: treat the texts as "not safe to send".
+- **`unsupported_language`** means that the texts together are clearly in another language than English, Polish or Dutch. Names in them would stay visible, so nothing is redacted: treat the texts as "not safe to send".
 - **Every other `type`** means that the request itself is wrong, for example `missing` if there is no `texts`.
 - **Not every other language is noticed.** A short text ("Elektriker"), a list of names, one foreign paragraph in a long text, or a language that looks very much like one of ours (Afrikaans) goes through.
 
