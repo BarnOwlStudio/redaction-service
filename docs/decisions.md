@@ -130,7 +130,8 @@ There is no login, so it runs on a private network only. Each project runs its *
   - **Actions:** `checkout` runs in the job that publishes the image. If someone took over an action, their code could end up in our image.
   - **The price:** security fixes don't come by themselves either. That is why Dependabot opens a pull request when there is a newer version (`.github/dependabot.yml`).
   - **Why `3.14.11-slim` and not `3.14-slim`:** Dependabot's code has a switch that skips an update if only the fingerprint changed and the name stayed the same. With the full number, the name changes too.
-  - **Why not the Python libraries:** that gives many more pull requests, and a new spaCy can change which names are found. Look at those on purpose.
+- **Dependabot also watches `phonenumbers`, but no other library** (2026-12-31). Countries keep adding phone numbers, so an old version slowly misses more. It had 25 new versions in 2026; once a month is enough.
+  - **Why not the others:** that gives many more pull requests, and a new spaCy can change which names are found. spaCy and the three language models also belong together. Look at those on purpose.
 
 ## 8. To do
 
