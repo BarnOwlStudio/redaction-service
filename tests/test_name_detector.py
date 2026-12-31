@@ -94,8 +94,47 @@ def test_a_group_gives_the_same_names_as_one_text_at_a_time(language, sentence):
 )
 def test_pieces(monkeypatch, text, expected):
     monkeypatch.setattr(name_detector, "PIECE_SIZE", 10)
+    monkeypatch.setattr(name_detector, "OVERLAP", 0)
+
+    assert [piece for _, piece in pieces(text)] == expected
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        pytest.param("one two", [(0, "one two")], id="one piece"),
+        pytest.param("one two three four five six", [(0, "one two three four "), (14, "four five six")], id="whole words"),
+        pytest.param("one two three\nab\nfive six seven", [(0, "one two three\nab\n"), (14, "ab\nfive six seven")],
+                     id="a word after a line break"),
+        pytest.param("onetwothreefourfivesix", [(0, "onetwothreefourfives"), (13, "urfivesix")], id="no spaces"),
+    ],
+)
+def test_pieces_overlap(monkeypatch, text, expected):
+    monkeypatch.setattr(name_detector, "PIECE_SIZE", 20)
+    monkeypatch.setattr(name_detector, "OVERLAP", 7)
 
     assert list(pieces(text)) == expected
+
+
+@pytest.mark.parametrize(
+    "language, before, after",
+    [
+        ("en", "The plumber comes on Monday. " * 20 + "Then we talked to Erica\n", "Mason about the red furniture."),
+        ("pl", "Hydraulik przyjdzie jutro. " * 20 + "Potem rozmawialiśmy z panem Robertem\n", "Kowalskim o meblach."),
+        ("nl", "De loodgieter komt maandag. " * 20 + "Gisteren belde Robert\n", "Visser over de offerte."),
+    ],
+)
+def test_a_name_on_a_cut_is_hidden_as_one_name(monkeypatch, language, before, after):
+    name = before.split()[-1] + "\n" + after.split()[0]
+    monkeypatch.setattr(name_detector, "PIECE_SIZE", len(before) + 5)
+
+    # Check that the cut is really inside the name
+    assert next(pieces(before + after)) == (0, before)
+
+    result = redact([before + after])
+
+    assert result.texts == [(before + after).replace(name, "[PERSON_1]")]
+    assert result.mapping == {"[PERSON_1]": name}
 
 
 @pytest.mark.parametrize("language, sentence", [("en", ENGLISH), ("pl", POLISH), ("nl", DUTCH)])
@@ -106,9 +145,11 @@ def test_a_long_text_gives_the_same_names_in_pieces(monkeypatch, language, sente
     monkeypatch.setattr(name_detector, "PIECE_SIZE", 500)
 
     # With a short text before and after it, to see that every name ends up in the right text
-    assert find_names([sentence, text, sentence], language) == [
-        find_names([sentence], language)[0], in_one_go[0], find_names([sentence], language)[0]
-    ]
+    first, long_one, last = find_names([sentence, text, sentence], language)
+
+    assert first == last == find_names([sentence], language)[0]
+    # Names in the overlap are found twice
+    assert set(long_one) == set(in_one_go[0])
 
 
 def test_the_model_never_reads_more_than_one_piece_at_a_time(monkeypatch):

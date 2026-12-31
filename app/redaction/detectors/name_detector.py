@@ -21,14 +21,20 @@ MODELS = {
 GROUP_SIZE = 5_000
 
 # A long text is read in pieces of at most this many characters. The model needs about 3 MB of memory for every 1,000
-# characters it reads at once, so without pieces a very long text stops the service. Not much smaller: the model looks
-# at the words around a name, and those are missing where we cut. With 5,000 it missed some names, with 20,000 none.
+# characters it reads at once, so without pieces a very long text stops the service. Not much smaller: every
+# cut takes away some of the words around a name, and the model needs those.
 PIECE_SIZE = 20_000
+
+# Each next piece starts this many characters before the cut. Otherwise a cut between "Robert" and "Visser" can leave
+# "Visser" in the text: without the words before it, the model doesn't always see that it is a name.
+OVERLAP = 200
 
 # One group at a time. Every text that is being read needs extra memory: four large ones at once stopped the service.
 # It is hardly slower, because the texts would have to share the processor anyway. After each group, the next request
 # in the queue gets a turn, so a short text doesn't have to wait for a whole long one.
 ONE_AT_A_TIME = FairLock()
+
+SPACE = re.compile(r"\s")
 
 # A long row of symbols: "==========" or "__________"
 SYMBOL_ROW = re.compile(r"(?:[^\w\s]|_){40,}")
@@ -46,22 +52,22 @@ TYPES = {
 }
 
 def find_names(texts: list[str], language: str) -> list[list[PiiMatch]]:
-    """The names in each text. The first list belongs to the first text, and so on."""
+    """The names in each text. The first list belongs to the first text, and so on.
+    In a long text, a name near a cut can be in the list twice, or once in part and once as a whole: the redactor makes
+    one name of matches that overlap."""
     pieces_per_text = [list(pieces(without_symbol_rows(text))) for text in texts]
 
     # All pieces of all texts in one row, so short texts still go together
-    names_per_piece = iter(read([piece for text_pieces in pieces_per_text for piece in text_pieces], language))
+    names_per_piece = iter(read([piece for text_pieces in pieces_per_text for _, piece in text_pieces], language))
 
     names_per_text = []
 
     for text_pieces in pieces_per_text:
         names = []
-        start = 0  # where the piece starts in its text
 
-        for piece in text_pieces:
+        for start, _ in text_pieces:
             for name in next(names_per_piece):
                 names.append(PiiMatch(name.type, start + name.start, start + name.end))
-            start += len(piece)
 
         names_per_text.append(names)
 
@@ -88,9 +94,10 @@ def without_symbol_rows(text: str) -> str:
     never a name in them. Equally many, so the positions stay the same."""
     return SYMBOL_ROW.sub(lambda row: " " * len(row.group()), text)
 
-def pieces(text: str) -> Iterator[str]:
-    """Cuts a text into pieces of at most PIECE_SIZE characters. Preferably at an empty line, otherwise at the end of a
-    line, a sentence or a word: then a name stays whole. Together, the pieces are exactly the text."""
+def pieces(text: str) -> Iterator[tuple[int, str]]:
+    """Cuts a text into pieces of at most PIECE_SIZE characters, and gives each piece with its position in the text.
+    Preferably at an empty line, otherwise at the end of a line, a sentence or a word. That can still be inside a name,
+    so each piece starts with the last words of the one before it."""
     start = 0
 
     while len(text) - start > PIECE_SIZE:
@@ -103,10 +110,15 @@ def pieces(text: str) -> Iterator[str]:
                 end = found + len(mark)
                 break
 
-        yield text[start:end]
-        start = end
+        yield start, text[start:end]
 
-    yield text[start:]
+        # At most OVERLAP characters back, and then to the start of the next word
+        start = end - OVERLAP
+        space = SPACE.search(text, start, end)
+        if space:
+            start = space.end()
+
+    yield start, text[start:]
 
 def groups(texts: list[str]) -> Iterator[list[str]]:
     """Splits the texts into groups of at most GROUP_SIZE characters, in the same order. A longer text gets a group of
