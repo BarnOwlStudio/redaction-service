@@ -1,5 +1,5 @@
-# Tells us when there is a newer version of what we pinned with a fingerprint (sha256 or commit). Dependabot looks once
-# a month and opens a pull request. Nothing changes until someone merges it.
+# Tells us when there is a newer version of the base image, the GitHub Actions and the phone number library. Dependabot
+# looks once a month and opens a pull request. Nothing changes until someone merges it.
 # GitHub reads this file from main. See "Newer versions" in the README.
 version: 2
 updates:
@@ -24,3 +24,13 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+
+  # Only the phone number library from requirements.txt: countries keep adding numbers, and an old version misses them.
+  # Not the other libraries. A new spaCy can change which names are found, so that is a step to take ourselves.
+  - package-ecosystem: pip
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    allow:
+      - dependency-name: phonenumbers

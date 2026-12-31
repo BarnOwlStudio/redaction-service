@@ -224,6 +224,15 @@ def test_redact_hides_a_name_in_the_other_texts_too(monkeypatch):
     assert result.texts == ["Ask [PERSON_1]", "[PERSON_2] called.", "Electrician for [PERSON_1]"]
 
 
+def test_redact_leaves_titles_readable_when_the_model_calls_one_a_name(monkeypatch):
+    the_model_finds(monkeypatch, ("PERSON", "Mrs."), ("PERSON", "Green"))
+
+    result = redact(["Mrs.", "Green called.", "The letter is for Mrs. Green and Mrs. Brown."])
+
+    # Only hidden where the model found it, not in the last text
+    assert result.texts == ["[PERSON_1]", "[PERSON_2] called.", "The letter is for Mrs. [PERSON_2] and Mrs. Brown."]
+
+
 def test_redact_keeps_a_repeated_name_out_of_emails_and_placeholders(monkeypatch):
     the_model_finds(monkeypatch, ("PERSON", "Mason"), ("PERSON", "PERSON"))
 
