@@ -20,6 +20,7 @@ def found_in(text: str) -> list[tuple[str, str]]:
         ("Kev <kev+site@example.co.uk>", "kev+site@example.co.uk"),
         ("Napisz: łukasz.żak@example.pl", "łukasz.żak@example.pl"),
         ("first line\nkev@my-firm.example.com\nlast line", "kev@my-firm.example.com"),
+        ("Mail kev@mail.my-firm.example.com today", "kev@mail.my-firm.example.com"),
         ("Mail anna-maria@example.com today", "anna-maria@example.com"),
         # An apostrophe belongs to the email, but quotes around it don't
         ("Mail sean.o'brien@example.com today", "sean.o'brien@example.com"),
@@ -92,6 +93,12 @@ def test_finds_nothing_without_an_email(text):
         ("Call 01.12.26.45.89 today", "01.12.26.45.89"),
         ("Call 01 12 20 26 89 today", "01 12 20 26 89"),
         ("Call +33 1.12.26.45.89 today", "+33 1.12.26.45.89"),
+        # The end of the number looks like a date
+        ("Call 01.23.15.10.26 today", "01.23.15.10.26"),
+        ("Call 0749 15.10.26 today", "0749 15.10.26"),
+        ("Call 075/30.10.26 today", "075/30.10.26"),
+        ("Call 062-15.10.26 today", "062-15.10.26"),
+        ("Call (0123)15.10.26 today", "(0123)15.10.26"),
         # Next to a date
         ("07700 900412 2026-10-15", "07700 900412"),
         ("2026-10-15: call 07700 900412", "07700 900412"),

@@ -35,6 +35,11 @@ def found(text: str, terms: dict[str, str]) -> list[tuple[str, str]]:
         pytest.param("PERSON", "Sean O'Brien", "en", ["Sean O'Brien", "Sean", "O'Brien"], id="an apostrophe"),
         pytest.param("PERSON", "Gary Mason's", "en", ["Gary Mason's", "Gary Mason", "Gary", "Mason"], id="a possessive"),
         pytest.param("PERSON", "Mason’s", "en", ["Mason’s", "Mason"], id="a possessive with a curly apostrophe"),
+        pytest.param("PERSON", "Gary Mason’s", "en", ["Gary Mason’s", "Gary Mason", "Gary", "Mason"],
+                     id="a possessive of two words with a curly apostrophe"),
+        pytest.param("PERSON", 'Robert "Bobby" Mason', "en", ['Robert "Bobby" Mason', "Robert", "Bobby", "Mason"],
+                     id="a nickname in quotes"),
+        pytest.param("COMPANY", "de Zonnehoek", "nl", ["de Zonnehoek"], id="a company that starts with a small letter"),
         pytest.param("COMPANY", "Juniper Interiors's", "en", ["Juniper Interiors's", "Juniper Interiors"],
                      id="a possessive company"),
         pytest.param("COMPANY", "Juniper Interiors'", "en", ["Juniper Interiors'", "Juniper Interiors"],
@@ -72,6 +77,10 @@ def test_find_repeats_keeps_the_type_of_each_name():
 
 def test_find_repeats_finds_a_name_with_a_line_break_in_it():
     assert found("from Juniper\nInteriors today", {"Juniper Interiors": "COMPANY"}) == [("COMPANY", "Juniper\nInteriors")]
+
+
+def test_find_repeats_searches_for_a_name_that_was_found_with_a_line_break_in_it():
+    assert found("from Juniper Interiors today", {"Juniper\nInteriors": "COMPANY"}) == [("COMPANY", "Juniper Interiors")]
 
 
 def test_find_repeats_takes_the_name_literally():
