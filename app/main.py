@@ -25,7 +25,8 @@ def unsupported_language(request: Request, error: UnsupportedLanguageError) -> J
     problem = {
         "type": "unsupported_language",
         "loc": ["body", "texts"],
-        "msg": "Only texts in English, Polish and Dutch can be redacted",
+        # No list of languages: it would have to change with every new one
+        "msg": "The language of the texts is not supported",
     }
 
     return JSONResponse(status_code=422, content={"detail": [problem]})

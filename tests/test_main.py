@@ -40,7 +40,7 @@ def test_another_language_is_refused_with_a_fixed_code():
         "detail": [{
             "type": "unsupported_language",
             "loc": ["body", "texts"],
-            "msg": "Only texts in English, Polish and Dutch can be redacted",
+            "msg": "The language of the texts is not supported",
         }],
     }
 
