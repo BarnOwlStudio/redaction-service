@@ -6,3 +6,4 @@
 !LICENSE
 !app
 **/__pycache__
+**/*.md

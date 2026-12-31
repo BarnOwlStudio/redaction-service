@@ -79,6 +79,7 @@ Two detectors, and anything either one finds is hidden:
   - **Still missed:** other endings (Polish "Kowalskiego" after "Kowalski") and names in capitals only ("MASON").
 - **House numbers and postcodes have their own rule** (`address_detector.py`). spaCy finds the street or the town, but not `14` and `ZZ99 9ZZ`, and together those still point to one house.
   - **Streets** are recognised by a word like "Road", "-straat" or "ul.", together with a house number. Words that are also ordinary words ("Hill", "Drive") only count after a number. If spaCy found the place, a number right after it counts too.
+  - **One file per country, and all of them are tried on every text.** Not only the ones of the text's language: a document in English can contain a Polish address. Another country gets its own file in `addresses/`; the [README there](../app/redaction/detectors/addresses/README.md) explains how. The files are named after countries and not languages, because an American address looks different from a British one. Without a file, an address is often only partly hidden: from a French one, the house number, street and postcode stayed visible.
   - **Postcodes** by their fixed form. A Polish one only with a town after it, because `10-150` can be anything.
   - **One placeholder for a whole address,** also over several lines, so a caller puts it back in one piece. "Manchester, Leeds" stays two.
   - **Dates and times stay readable:** a year, a month or "uur" after a street is not a house number. Checked for every day of a year, in three languages.

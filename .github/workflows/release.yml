@@ -11,6 +11,7 @@ on:
     # Only what ends up in the image. Anything else (docs, tests) would publish the same image again.
     paths:
       - 'app/**'
+      - '!app/**/*.md'
       - requirements.txt
       - Dockerfile
       - LICENSE

@@ -67,6 +67,11 @@ def test_finds_a_whole_address(address):
         "Kerkstraat 10 uur",
         "Kerkstraat 10.30",
         "Kerkstraat 2026",
+        # Only a piece of a longer word or number
+        "Station Roadworks start on Monday",
+        "Paul. Gary called",
+        "order ABC12 3DE and order AB12 3DEF",
+        "order 91234 AB and order 143-999 Zielonogaj",
     ],
 )
 def test_leaves_other_numbers_and_words_alone(text):
@@ -78,6 +83,7 @@ def test_leaves_other_numbers_and_words_alone(text):
     [
         ("On Station Road", ["Station Road"]),
         ("Station Road 7pm", ["Station Road"]),
+        ("at 10.30 Station Road was closed", ["Station Road"]),
         ("in 2026 Station Road was closed", ["Station Road"]),
         # The next word can be a person
         ("ul. Kwiatowej Anna Nowak", ["ul. Kwiatowej"]),
