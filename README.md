@@ -96,6 +96,7 @@ We tried these two and left them out, because they hid ordinary words:
 - **If a request fails, do not send the original text instead.** Treat it as "not safe to send".
 - **Redaction is not perfect.** Names can be missed. Decide whether that risk is acceptable before using it with real data.
 - **The service has no login.** Run it on a private network, never open to the internet.
+- **The test page at `/docs` loads nothing from another website,** so no outside script can read what you paste there.
 
 ## Run it with Docker
 
