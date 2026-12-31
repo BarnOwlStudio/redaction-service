@@ -3,6 +3,7 @@ import unicodedata
 
 from app.redaction.pii_match import PiiMatch
 from app.redaction.redaction_result import RedactionResult
+from app.redaction.detectors.address_detector import find_addresses, whole_addresses
 from app.redaction.detectors.regex_detector import find_emails_and_phones
 from app.redaction.detectors.language_detector import detect_language
 from app.redaction.detectors.name_detector import find_names
@@ -39,13 +40,14 @@ def redact(texts: list[str]) -> RedactionResult:
     names_per_text = []
     terms = {}
 
-    for text in texts:
+    # Finds people, businesses and places, for all texts together: that is much faster if there are many.
+    for text, found_names in zip(texts, find_names(texts, language)):
 
         # Finds emails and phone numbers, returns their position.
         contacts = merge_overlaps(find_emails_and_phones(without_placeholders(text)))
 
-        # Finds names, people and businesses, returns their position.
-        names = cut_out(text, find_names(text, language), protected(text, contacts))
+        # Adds the addresses, and keeps emails and phone numbers out of the names.
+        names = cut_out(text, find_addresses(text) + found_names, protected(text, contacts))
 
         contacts_per_text.append(contacts)
         names_per_text.append(names)
@@ -65,6 +67,7 @@ def redact(texts: list[str]) -> RedactionResult:
 
         # Merges all overlaps in the matches, if there are any, and sorts them by position.
         matches = merge_overlaps(contacts + names + repeats)
+        matches = whole_addresses(text, matches)
 
         new_text = ""
         position = 0

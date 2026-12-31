@@ -2,7 +2,7 @@
 
 A small web service that replaces personal data in text with placeholders, so the text can be sent to a third party (such as an AI provider) without the personal data in it.
 
-> **Early version: names, companies and addresses are regularly missed.** In our two invented test documents, about 1 in 8 stayed visible. Do not rely on it for real personal data yet.
+> **Early version: names, companies and addresses are regularly missed.** In 22 public council minutes, about 1 in 14 stayed visible (see [Current standings](#current-standings)). Do not rely on it for real personal data yet.
 
 ## How it works
 
@@ -56,8 +56,8 @@ A refused request gets status 422 and this JSON, which any programming language 
 |---|---|---|---|
 | `EMAIL` | email addresses | regex | yes |
 | `PHONE` | phone numbers | regex and a phone number library | yes |
-| `ADDRESS` | postcodes | regex | no |
-| `ADDRESS` | towns, some streets | NER | yes |
+| `ADDRESS` | streets with a house number, postcodes | regex | yes |
+| `ADDRESS` | towns, other streets | NER | yes |
 | `PERSON` | names of people | NER | yes |
 | `COMPANY` | names of companies | NER | yes |
 
@@ -65,33 +65,26 @@ NER (Named Entity Recognition) is a language model that marks which words in a t
 
 ## Current standings
 
-How much personal data the service hides today: version 0.3.0, measured on 2026-12-29.
+How much personal data the service hides today: version 0.3.0 plus the address rule, measured on 2026-12-29.
 
 | | English | Dutch | Polish | Total |
 |---|---|---|---|---|
 | People | 151 of 151 | 95 of 99 | 89 of 92 | **98%** |
 | Companies | 18 of 21 | 32 of 44 | 4 of 4 | **78%** |
-| Addresses | 42 of 79 | 28 of 42 | 58 of 61 | **70%** |
+| Addresses | 67 of 79 | 37 of 42 | 58 of 61 | **89%** |
 | Emails | 16 of 16 | 15 of 15 | 4 of 4 | **100%** |
 | Phone numbers | not in the texts | 1 of 5 | not in the texts | **1 of 5** |
 
 - **Measured on:** 1 to 2 pages from each of 22 public council minutes (11 English, 4 Dutch, 7 Polish). They contain real people, so they are not in this repo. Most of the emails were added by us.
 - **How it counts:** something is only hidden if every word of it is hidden. A name that appears five times counts five times. Towns count as addresses, schools and clubs as companies.
 - **Not final:** the right answers were marked by hand and still have to be checked by a second person.
+- **Addresses were 70% before the address rule.** Still missed: names of houses and neighbourhoods ("Rose Cottage"), and a house number without its street ("my neighbour at number 29").
 - **Phone numbers are hardly tested here.** The four that were missed are Dutch local numbers without an area code.
-- **Also hidden by mistake:** 322 words in English, 65 in Dutch and 120 in Polish. Often titles ("Cllr") and words like "committee", but also the time "7.00pm".
+- **Also hidden by mistake:** 322 words in English, 66 in Dutch and 120 in Polish. Often titles ("Cllr") and words like "committee", but also the time "7.00pm".
 
-### What extra rules would add
+### Rules that don't work for Polish
 
-A trial with extra rules, mostly for addresses. **These rules are not in the service.** The percentages are for people, companies and addresses together.
-
-| | Hidden now | With the rules | Extra words hidden by mistake |
-|---|---|---|---|
-| English | 84% | 90% | 10 |
-| Dutch | 84% | 88% | 8 |
-| Polish | 96% | 96% | 16 |
-
-Almost all of the gain comes from the address rule. All extra mistakes in Polish come from two other rules, which should not be built like this for Polish:
+We tried these two and left them out, because they hid ordinary words:
 
 - **The word after a title is a name:** also hid "Dyrektor" in "Pani Dyrektor" (8 words).
 - **Find a Polish name with another ending:** also hid the ordinary word "Skarżący" (5 words). Together the two rules make each other worse: 16 words.
@@ -116,7 +109,7 @@ Then open http://127.0.0.1:8000/docs to try it in the browser.
 
 The first time, it builds the image, which downloads the language models (about 1.5 GB). Changes in `app/` are picked up by themselves.
 
-The image itself listens on port 8000, or on the port in the environment variable `PORT`. It needs about 3 GB of memory: the three models alone take 2.3 GB. The models read one text at a time, so many large requests at once don't need more memory, but they do wait for each other: 8 requests of 57,000 characters took 10 seconds together.
+The image itself listens on port 8000, or on the port in the environment variable `PORT`. It needs about 3 GB of memory: the three models alone take 2.3 GB. The models read one large text at a time, so many large requests at once don't need more memory, but they do wait for each other: 8 requests of 57,000 characters took 10 seconds together. Short texts are read in groups: 750 short texts in one request take about 1 second.
 
 ## Run it without Docker
 
@@ -134,7 +127,7 @@ python -m venv .venv
 Start the service:
 
 ```powershell
-.venv\Scripts\fastapi dev app/main.py
+.venv\Scripts\python -m uvicorn app.main:app --reload
 ```
 
 Then open http://127.0.0.1:8000/docs to try it in the browser.
@@ -169,6 +162,10 @@ Calls go one way: `main` → `redactor` → `detectors`. Nothing in `app/redacti
 ```powershell
 docker compose run --rm test
 ```
+
+Without Docker, install `requirements-test.txt` instead of `requirements.txt`, and run `.venv\Scripts\python -m pytest`.
+
+**After a change in one of the requirements files,** add `--build`, otherwise Docker keeps using the old libraries: `docker compose run --rm --build test`.
 
 Use only invented names, addresses and phone numbers in tests and examples.
 

@@ -2,7 +2,7 @@
 
 What was decided, why, and what still has to be built. How to use the service is in the [README](../README.md).
 
-**Last updated:** 2026-12-29
+**Last updated:** 2026-12-31
 
 ## 1. One service does all the redacting
 
@@ -77,11 +77,21 @@ Two detectors, and anything either one finds is hidden:
   - **Only whole words with the same capitals,** of at least 3 letters. Never a title ("Mrs", "Pan") or a common word ("Will", "van"). So "Will" from "Will Turner" is only hidden where spaCy finds it.
   - **A wrong hit spreads too.** If spaCy takes a word for a name by mistake, that word is now hidden everywhere. The English model does this with 16 of the 24 trades we tried ("Bricklayer", "Plumber"). **A caller that knows such words puts them back itself,** with the mapping: this service does not know what a text is about, so it stays usable for every project.
   - **Still missed:** other endings (Polish "Kowalskiego" after "Kowalski") and names in capitals only ("MASON").
-- **Known gaps,** on our two invented meeting notes: 35 of 37 names hidden in English, 32 of 37 in Polish (0.3.0). Dutch has not been measured. Mostly house numbers and postcodes are missed, and some company names. Rules and training come later.
+- **House numbers and postcodes have their own rule** (`address_detector.py`). spaCy finds the street or the town, but not `14` and `ZZ99 9ZZ`, and together those still point to one house.
+  - **Streets** are recognised by a word like "Road", "-straat" or "ul.", together with a house number. Words that are also ordinary words ("Hill", "Drive") only count after a number. If spaCy found the place, a number right after it counts too.
+  - **Postcodes** by their fixed form. A Polish one only with a town after it, because `10-150` can be anything.
+  - **One placeholder for a whole address,** also over several lines, so a caller puts it back in one piece. "Manchester, Leeds" stays two.
+  - **Dates and times stay readable:** a year, a month or "uur" after a street is not a house number. Checked for every day of a year, in three languages.
+  - **Measured on 22 public council minutes (2026-12-29):** 162 of 182 addresses hidden, it was 128. No extra words hidden by mistake. We looked at these documents while making the rule, so on others it can do worse.
+- **Known gaps,** on our two invented meeting notes: 37 of 37 names hidden in English, 34 of 37 in Polish. Some company names and Polish names with another ending are missed. More scores are in the README.
 
-**One text at a time, and nothing is remembered** (measured on 2026-12-29):
+**One group at a time, and nothing is remembered** (measured on 2026-12-29, groups on 2026-12-31):
 
-- **The models read one text at a time.** Four requests of 57,000 characters at once needed more than 3 GB, and the service stopped. Now 8 at once stay at 2.5 GB. They wait for each other, but at the same time they would have to share the processor anyway.
+- **Short texts are read in groups** of at most 5,000 characters together (`groups` in `name_detector.py`). Starting the model for every text apart is slow: 750 short texts took 2.5 seconds, and now 0.9.
+  - **Same result:** the 22 council minutes, whole, line by line and cut in random pieces, gave exactly the same texts and mapping as before.
+  - **Why not larger groups:** they are hardly faster, but they need more memory.
+  - **What it doesn't solve:** one long text takes as long as before, and large requests still wait for each other.
+- **The models read one group at a time,** and a text of more than 5,000 characters is a group of its own. Four requests of 57,000 characters at once needed more than 3 GB, and the service stopped. Now 8 at once stay at 2.5 GB. They wait for each other, but at the same time they would have to share the processor anyway.
 - **`MALLOC_ARENA_MAX=1` in the Dockerfile is part of this.** Without it, every thread keeps its own memory, and 8 at once still stopped the service.
 - **spaCy forgets the words of a text when it is done** (`memory_zone`). Before, it kept every new word, also names, until the service stopped. Results and speed stay the same.
 
@@ -97,6 +107,9 @@ There is no login, so it runs on a private network only. Each project runs its *
   - **Why versions:** each project chooses when to upgrade. If every project deployed straight from `main`, one mistake would reach all of them at once.
   - **Why automatic:** publishing changes nothing for the projects, because each one chooses its own version. The last number goes up by itself; the labels `minor` and `major` on the pull request make a bigger step.
   - **A version never changes after release.** A fix gets a new number. The workflow refuses a version that already exists.
+- **Only the libraries we use** (2026-12-31). FastAPI's "standard" package had brought along about 25 others, for example for cloud hosting and error reports. Every library can have a security problem and needs updates.
+  - **The tests have their own list,** `requirements-test.txt`, so `pytest` is not in the released image.
+  - **Every library has a fixed version,** also the ones that only exist for Linux (`uvloop`) or Windows (`colorama`). Otherwise two builds of the same commit can differ.
 
 ## 8. To do
 

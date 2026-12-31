@@ -1,7 +1,8 @@
 # The recipe for the image: Python, the libraries and the service in one package that runs on any host.
+# It has three parts. A release only builds "libraries" and "service", so nothing from "test" ends up in it.
 
 # Same Python version as the CI. "slim" leaves out compilers and other tools we don't need.
-FROM python:3.14-slim
+FROM python:3.14-slim AS libraries
 WORKDIR /service
 
 # Print log lines right away instead of keeping them in a buffer, and write no .pyc cache files.
@@ -14,6 +15,14 @@ ENV MALLOC_ARENA_MAX=1
 # Libraries first: Docker caches each step, so they are only downloaded again when requirements.txt changes.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Only for running the tests: compose.yaml adds the code and the tests themselves.
+FROM libraries AS test
+COPY requirements-test.txt .
+RUN pip install --no-cache-dir -r requirements-test.txt
+
+# The image we release. Keep it last: that is the part Docker builds if you don't name one.
+FROM libraries AS service
 
 # Whoever gets the image must also get the license.
 COPY LICENSE .

@@ -154,7 +154,7 @@ def test_find_placeholders(text, expected):
 )
 def test_redact_never_reuses_a_placeholder_that_is_already_in_a_text(monkeypatch, texts, expected, mapping):
     # Reusing it would put the wrong name back later
-    monkeypatch.setattr(redactor, "find_names", lambda text, language: [])
+    monkeypatch.setattr(redactor, "find_names", lambda texts, language: [[] for _ in texts])
 
     result = redact(texts)
 
@@ -174,7 +174,7 @@ def test_redact_never_reuses_a_placeholder_that_is_already_in_a_text(monkeypatch
 def test_redact_leaves_a_placeholder_alone_when_the_model_calls_it_a_name(monkeypatch, name, expected, mapping):
     text = "Mail [PERSON_1] Mason today." if "Mason" in name else "Mail [PERSON_1] today."
     start = text.index(name)
-    monkeypatch.setattr(redactor, "find_names", lambda text, language: [person(start, start + len(name))])
+    monkeypatch.setattr(redactor, "find_names", lambda texts, language: [[person(start, start + len(name))]])
 
     result = redact([text])
 
@@ -200,8 +200,8 @@ def test_redact_keeps_a_placeholder_whole_next_to_a_phone_number(text, expected,
 
 def the_model_finds(monkeypatch, *names: tuple[str, str]):
     """The model only finds a (type, name) at the start of a text, and misses it everywhere else."""
-    def find(text, language):
-        return [PiiMatch(type, 0, len(name)) for type, name in names if text.startswith(name)]
+    def find(texts, language):
+        return [[PiiMatch(type, 0, len(name)) for type, name in names if text.startswith(name)] for text in texts]
 
     monkeypatch.setattr(redactor, "find_names", find)
 
@@ -300,7 +300,7 @@ def test_redact_keeps_contacts_out_of_names(monkeypatch, name, expected, mapping
     # The caller may put names back but not emails, so an email may never end up inside a PERSON.
     # The language model is replaced: these are the mistakes it can make, not the ones it makes on this text.
     text = f"Mail {name} today."
-    monkeypatch.setattr(redactor, "find_names", lambda text, language: [person(5, 5 + len(name))])
+    monkeypatch.setattr(redactor, "find_names", lambda texts, language: [[person(5, 5 + len(name))]])
 
     result = redact([text])
 
