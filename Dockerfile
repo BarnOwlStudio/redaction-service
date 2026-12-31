@@ -2,7 +2,9 @@
 # It has three parts. A release only builds "libraries" and "service", so nothing from "test" ends up in it.
 
 # Same Python version as the CI. "slim" leaves out compilers and other tools we don't need.
-FROM python:3.14-slim AS libraries
+# The sha256 is the fingerprint of the image: a name can point to another image tomorrow, a fingerprint can't.
+# Dependabot tells us when there is a newer one. Keep all three numbers (3.14.11): it may not notice with only 3.14.
+FROM python:3.14.11-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 AS libraries
 WORKDIR /service
 
 # Print log lines right away instead of keeping them in a buffer, and write no .pyc cache files.

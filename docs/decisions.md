@@ -125,6 +125,12 @@ There is no login, so it runs on a private network only. Each project runs its *
 - **Only the libraries we use** (2026-12-31). FastAPI's "standard" package had brought along about 25 others, for example for cloud hosting and error reports. Every library can have a security problem and needs updates.
   - **The tests have their own list,** `requirements-test.txt`, so `pytest` is not in the released image.
   - **Every library has a fixed version,** also the ones that only exist for Linux (`uvloop`) or Windows (`colorama`). Otherwise two builds of the same commit can differ.
+- **The base image and the GitHub Actions are pinned with a fingerprint** (2026-12-31): a sha256 or a commit. A name such as `v7` can point to something else tomorrow.
+  - **Base image:** what we test is what we release. Otherwise a release with one small fix can also bring another Python or Linux, and nothing in our commits shows it.
+  - **Actions:** `checkout` runs in the job that publishes the image. If someone took over an action, their code could end up in our image.
+  - **The price:** security fixes don't come by themselves either. That is why Dependabot opens a pull request when there is a newer version (`.github/dependabot.yml`).
+  - **Why `3.14.11-slim` and not `3.14-slim`:** Dependabot's code has a switch that skips an update if only the fingerprint changed and the name stayed the same. With the full number, the name changes too.
+  - **Why not the Python libraries:** that gives many more pull requests, and a new spaCy can change which names are found. Look at those on purpose.
 
 ## 8. To do
 
