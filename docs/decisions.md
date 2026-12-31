@@ -107,6 +107,9 @@ There is no login, so it runs on a private network only. Each project runs its *
   - **Why versions:** each project chooses when to upgrade. If every project deployed straight from `main`, one mistake would reach all of them at once.
   - **Why automatic:** publishing changes nothing for the projects, because each one chooses its own version. The last number goes up by itself; the labels `minor` and `major` on the pull request make a bigger step.
   - **A version never changes after release.** A fix gets a new number. The workflow refuses a version that already exists.
+- **Only the libraries we use** (2026-12-31). FastAPI's "standard" package had brought along about 25 others, for example for cloud hosting and error reports. Every library can have a security problem and needs updates.
+  - **The tests have their own list,** `requirements-test.txt`, so `pytest` is not in the released image.
+  - **Every library has a fixed version,** also the ones that only exist for Linux (`uvloop`) or Windows (`colorama`). Otherwise two builds of the same commit can differ.
 
 ## 8. To do
 

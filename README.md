@@ -127,7 +127,7 @@ python -m venv .venv
 Start the service:
 
 ```powershell
-.venv\Scripts\fastapi dev app/main.py
+.venv\Scripts\python -m uvicorn app.main:app --reload
 ```
 
 Then open http://127.0.0.1:8000/docs to try it in the browser.
@@ -162,6 +162,10 @@ Calls go one way: `main` → `redactor` → `detectors`. Nothing in `app/redacti
 ```powershell
 docker compose run --rm test
 ```
+
+Without Docker, install `requirements-test.txt` instead of `requirements.txt`, and run `.venv\Scripts\python -m pytest`.
+
+**After a change in one of the requirements files,** add `--build`, otherwise Docker keeps using the old libraries: `docker compose run --rm --build test`.
 
 Use only invented names, addresses and phone numbers in tests and examples.
 
