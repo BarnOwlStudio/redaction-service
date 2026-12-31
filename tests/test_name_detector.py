@@ -31,6 +31,13 @@ def found(text: str, language: str) -> list[tuple[str, str]]:
         pytest.param(DUTCH, "nl", ("PERSON", "Jan de Vries"), id="Dutch person"),
         pytest.param(DUTCH, "nl", ("COMPANY", "Philips"), id="Dutch company"),
         pytest.param(DUTCH, "nl", ("ADDRESS", "Utrecht"), id="Dutch place"),
+        # The models have other types for places that are not a town: FAC, LOC and geogName
+        pytest.param("They met at Baker Street on Monday.", "en", ("ADDRESS", "Baker Street"), id="English street"),
+        pytest.param("We drove to the Lake District on Monday.", "en", ("ADDRESS", "the Lake District"),
+                     id="English region"),
+        pytest.param("Spotkanie jest na ulicy Jaśminowej w poniedziałek.", "pl", ("ADDRESS", "ulicy Jaśminowej"),
+                     id="Polish street"),
+        pytest.param("De boot voer over de Noordzee.", "nl", ("ADDRESS", "Noordzee"), id="Dutch sea"),
     ],
 )
 def test_find_names(text, language, expected):

@@ -39,7 +39,13 @@ def search_terms(type: str, name: str, language: str) -> list[str]:
 
     # A name can also be a common word (Will, The): hiding that everywhere makes the text unreadable
     skip = TITLES | MODELS[language].Defaults.stop_words
-    terms = [term for term in terms if len(term) >= SHORTEST and term.lower() not in skip]
+
+    def worth_searching(term: str) -> bool:
+        # Without the dot at the end: "Mrs." is a title too
+        bare = term.rstrip(".")
+        return len(bare) >= SHORTEST and bare.lower() not in skip
+
+    terms = [term for term in terms if worth_searching(term)]
 
     # A name of one word is in the list twice. A dictionary keeps every key once, in order
     return list(dict.fromkeys(terms))

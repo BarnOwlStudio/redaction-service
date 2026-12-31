@@ -171,7 +171,7 @@ Then Smart App Control is on. This part of Windows 11 blocks program files that 
 | `app/redaction/detectors/` | Find personal data in a text: one file per method (regex, addresses, NER, repeats of a found name) |
 | `app/redaction/detectors/addresses/` | What addresses look like: one file per country, and [how to add one](app/redaction/detectors/addresses/README.md) |
 | `tests/` | The tests |
-| `docs/decisions.md` | What was decided and why, and what still has to be built |
+| `docs/decisions.md` | What was decided and why. What still has to be built is in the [issues](https://github.com/BarnOwlStudio/redaction-service/issues) |
 
 Calls go one way: `main` → `redactor` → `detectors`. Nothing in `app/redaction/` imports from outside that folder, so the redaction does not depend on the API.
 
@@ -203,16 +203,17 @@ Nothing is released if the image would stay the same, for example when only the 
 
 ## Newer versions
 
-The base image in the `Dockerfile` and the GitHub Actions are pinned with a fingerprint, so they never change by themselves. **Dependabot tells you when there is a newer one:** it looks once a month, and opens a pull request into `dev`.
+The base image, the GitHub Actions and all libraries have a fixed version, so they never change by themselves. For three things, **Dependabot tells you when there is a newer one:** the base image in the `Dockerfile`, the GitHub Actions, and `phonenumbers`, the library that knows which phone numbers exist. It looks once a month, and opens a pull request into `dev`.
 
 1. Read in the pull request what changed.
 2. **GitHub Actions:** the check on the pull request already runs with the new version of the actions in `ci.yml`.
-3. **Base image:** that check doesn't use Docker, so run the tests on the branch yourself: `docker compose run --rm --build test`.
-4. Merge it. A new base image reaches the projects that use the service with the next release.
+3. **Phone number library:** that check runs all tests with the new version.
+4. **Base image:** the check doesn't use Docker, so run the tests on the branch yourself: `docker compose run --rm --build test`.
+5. Merge it. A new base image or library reaches the projects that use the service with the next release.
 
 - **To get an email,** choose *Watch* at the top of the repository on GitHub.
 - **To look right away,** for example after news about a security problem: *Insights* > *Dependency graph* > *Dependabot* > *Check for updates*.
-- **Not included:** the Python libraries and the language models in `requirements.txt`, and a step to a new Python such as 3.15. Look at those yourself now and then.
+- **Not included:** the other libraries and the language models in `requirements.txt`, and a step to a new Python such as 3.15. Look at those yourself now and then.
 
 ## Language models
 

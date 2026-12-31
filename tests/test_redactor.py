@@ -224,6 +224,36 @@ def test_redact_hides_a_name_in_the_other_texts_too(monkeypatch):
     assert result.texts == ["Ask [PERSON_1]", "[PERSON_2] called.", "Electrician for [PERSON_1]"]
 
 
+def test_redact_keeps_the_type_of_a_repeated_name(monkeypatch):
+    # Also in a text before the one it was found in: that one gets its placeholder first
+    the_model_finds(monkeypatch, ("COMPANY", "Juniper Interiors"))
+
+    result = redact(["Ask Juniper Interiors.", "Juniper Interiors called."])
+
+    assert result.texts == ["Ask [COMPANY_1].", "[COMPANY_1] called."]
+
+
+def test_redact_keeps_one_placeholder_for_a_name_that_is_found_with_two_types(monkeypatch):
+    # Two placeholders would look like two different names. The first type that was found counts, also in a text before it.
+    monkeypatch.setattr(redactor, "find_names", lambda texts, language: [
+        [], [PiiMatch("PERSON", 0, 5)], [PiiMatch("COMPANY", 0, 5)]
+    ])
+
+    result = redact(["Ask Mason.", "Mason called.", "Mason sent a bill."])
+
+    assert result.texts == ["Ask [PERSON_1].", "[PERSON_1] called.", "[PERSON_1] sent a bill."]
+    assert result.mapping == {"[PERSON_1]": "Mason"}
+
+
+def test_redact_leaves_titles_readable_when_the_model_calls_one_a_name(monkeypatch):
+    the_model_finds(monkeypatch, ("PERSON", "Mrs."), ("PERSON", "Green"))
+
+    result = redact(["Mrs.", "Green called.", "The letter is for Mrs. Green and Mrs. Brown."])
+
+    # Only hidden where the model found it, not in the last text
+    assert result.texts == ["[PERSON_1]", "[PERSON_2] called.", "The letter is for Mrs. [PERSON_2] and Mrs. Brown."]
+
+
 def test_redact_keeps_a_repeated_name_out_of_emails_and_placeholders(monkeypatch):
     the_model_finds(monkeypatch, ("PERSON", "Mason"), ("PERSON", "PERSON"))
 
