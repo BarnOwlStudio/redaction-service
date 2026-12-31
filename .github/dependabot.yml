@@ -1,0 +1,26 @@
+# Tells us when there is a newer version of what we pinned with a fingerprint (sha256 or commit). Dependabot looks once
+# a month and opens a pull request. Nothing changes until someone merges it.
+# GitHub reads this file from main. See "Newer versions" in the README.
+version: 2
+updates:
+  # The base image in the Dockerfile
+  - package-ecosystem: docker
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    ignore:
+      # Python 3.15 or 4 is a step to take ourselves: the libraries and the CI have to support it too
+      - dependency-name: python
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+
+  # The actions in .github/workflows: "/" is where Dependabot looks for them
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    # All actions in one pull request
+    groups:
+      actions:
+        patterns: ["*"]

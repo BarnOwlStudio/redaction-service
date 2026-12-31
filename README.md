@@ -201,6 +201,19 @@ The version goes up by itself. For a bigger step, put a label on the pull reques
 
 Nothing is released if the image would stay the same, for example when only the docs or the tests changed. A version is never replaced: a fix gets a new number.
 
+## Newer versions
+
+The base image in the `Dockerfile` and the GitHub Actions are pinned with a fingerprint, so they never change by themselves. **Dependabot tells you when there is a newer one:** it looks once a month, and opens a pull request into `dev`.
+
+1. Read in the pull request what changed.
+2. **GitHub Actions:** the check on the pull request already runs with the new version of the actions in `ci.yml`.
+3. **Base image:** that check doesn't use Docker, so run the tests on the branch yourself: `docker compose run --rm --build test`.
+4. Merge it. A new base image reaches the projects that use the service with the next release.
+
+- **To get an email,** choose *Watch* at the top of the repository on GitHub.
+- **To look right away,** for example after news about a security problem: *Insights* > *Dependency graph* > *Dependabot* > *Check for updates*.
+- **Not included:** the Python libraries and the language models in `requirements.txt`, and a step to a new Python such as 3.15. Look at those yourself now and then.
+
 ## Language models
 
 The image contains these models from [spaCy](https://github.com/explosion/spacy-models). They are not covered by the license of this project, but by their own:
