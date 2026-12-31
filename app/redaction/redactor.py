@@ -43,8 +43,9 @@ def redact(texts: list[str]) -> RedactionResult:
     # Finds people, businesses and places, for all texts together: that is much faster if there are many.
     for text, found_names in zip(texts, find_names(texts, language)):
 
-        # Finds emails and phone numbers, returns their position.
-        contacts = merge_overlaps(find_emails_and_phones(without_placeholders(text)))
+        # Finds emails and phone numbers, returns their position. The same number can be in it more than once: that is
+        # merged below, together with the names.
+        contacts = find_emails_and_phones(without_placeholders(text))
 
         # Adds the addresses, and keeps emails and phone numbers out of the names.
         names = cut_out(text, find_addresses(text) + found_names, protected(text, contacts))

@@ -1,6 +1,6 @@
 # Decisions
 
-What was decided, why, and what still has to be built. How to use the service is in the [README](../README.md).
+What was decided and why. How to use the service is in the [README](../README.md), and what still has to be built is in the [GitHub issues](https://github.com/BarnOwlStudio/redaction-service/issues).
 
 **Last updated:** 2026-12-31
 
@@ -74,7 +74,7 @@ Two detectors, and anything either one finds is hidden:
 - **A name found once is hidden everywhere** (`repeat_detector.py`). spaCy decides per place, so it can find "Gary Mason" in one sentence and miss "Mason" in a list. All texts are searched again for every name that was found in any of them.
   - **People: every part of the name.** Companies and places only as a whole: from "Juniper Interiors", hiding every "Interiors" goes too far.
   - **Also without the `'s`,** and next to an underscore (`_Mason_`, `offer_Mason.pdf`).
-  - **Only whole words with the same capitals,** of at least 3 letters. Never a title ("Mrs", "Pan") or a common word ("Will", "van"). So "Will" from "Will Turner" is only hidden where spaCy finds it.
+  - **Only whole words with the same capitals,** of at least 3 letters. Never a title ("Mrs", "Pan", also with a dot: "Mrs.") or a common word ("Will", "van"). So "Will" from "Will Turner" is only hidden where spaCy finds it.
   - **A wrong hit spreads too.** If spaCy takes a word for a name by mistake, that word is now hidden everywhere. The English model does this with 16 of the 24 trades we tried ("Bricklayer", "Plumber"). **A caller that knows such words puts them back itself,** with the mapping: this service does not know what a text is about, so it stays usable for every project.
   - **Still missed:** other endings (Polish "Kowalskiego" after "Kowalski") and names in capitals only ("MASON").
 - **House numbers and postcodes have their own rule** (`address_detector.py`). spaCy finds the street or the town, but not `14` and `ZZ99 9ZZ`, and together those still point to one house.

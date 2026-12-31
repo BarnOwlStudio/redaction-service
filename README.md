@@ -171,7 +171,7 @@ Then Smart App Control is on. This part of Windows 11 blocks program files that 
 | `app/redaction/detectors/` | Find personal data in a text: one file per method (regex, addresses, NER, repeats of a found name) |
 | `app/redaction/detectors/addresses/` | What addresses look like: one file per country, and [how to add one](app/redaction/detectors/addresses/README.md) |
 | `tests/` | The tests |
-| `docs/decisions.md` | What was decided and why, and what still has to be built |
+| `docs/decisions.md` | What was decided and why. What still has to be built is in the [issues](https://github.com/BarnOwlStudio/redaction-service/issues) |
 
 Calls go one way: `main` → `redactor` → `detectors`. Nothing in `app/redaction/` imports from outside that folder, so the redaction does not depend on the API.
 
