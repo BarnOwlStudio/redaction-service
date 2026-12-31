@@ -77,6 +77,25 @@ def test_a_rejected_request_never_repeats_the_text(body, caplog, capfd):
         assert "900412" not in place
 
 
+@pytest.mark.parametrize("text, status", [
+    pytest.param("Gary Mason called on Monday. Mail him at kev@example.com or call 07700 900412.", 200, id="redacted"),
+    pytest.param("Der Kunde Gary Mason (kev@example.com, 07700 900412) hat am Montag angerufen und gesagt, dass die "
+                 "Küche noch nicht fertig ist.", 422, id="refused because of the language"),
+])
+def test_a_request_leaves_nothing_in_the_log(text, status, caplog, capfd):
+    # One forgotten print() while looking for a bug is enough to put personal data in the log
+    caplog.set_level("DEBUG")
+
+    response = client.post("/v1/redact", json={"texts": [text]})
+
+    assert response.status_code == status
+    printed = capfd.readouterr()
+    for place in (caplog.text, printed.out, printed.err):
+        assert "Mason" not in place
+        assert "kev@" not in place
+        assert "900412" not in place
+
+
 def test_the_docs_page_uses_nothing_from_another_website():
     # People paste text on this page, and a script from another website could read it
     page = client.get("/docs")
