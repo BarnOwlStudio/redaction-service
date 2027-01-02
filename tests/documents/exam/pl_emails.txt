@@ -1,0 +1,28 @@
+Od: [[P|Magdalena Sikora]] <[[E|m.sikora@example.com]]>
+Do: [[P|Kamil Wiśniewski]] <[[E|kamil.wisniewski@example.com]]>
+DW: [[E|biuro@example.com]]
+Wysłano: wtorek, 3 listopada 2026 09:14
+Temat: Odp.: Dostawa blatu, zamówienie 77120
+
+Cześć [[P|Kamil]],
+
+dziękuję za wczorajszy telefon. [[C|Kamieniarstwo Granit-Pol]] może dostarczyć blat w czwartek 12 listopada, między 8.30 a 13.00. Kierowca ma na imię [[P|Wiktor]], jego numer to [[T|000 412 566]].
+Adres to nadal ul. [[A|Wapienna 6, 43-998 Jodłowo Górne]], prawda? Pani [[P|Czarnecka]] mówiła, że brama jest wąska, więc przyjadą małym samochodem.
+Czy możesz poprosić [[P|Grażynę]] o wysłanie faktury do firmy [[C|Czarnecka Doradztwo]]? Potrzebują jej przed końcem miesiąca.
+
+Pozdrawiam serdecznie
+
+[[P|Magdalena Sikora]]
+Kierownik projektu | [[C|Modrzew Wnętrza Sp. z o.o.]]
+ul. [[A|Odlewnicza 12, 43-998 Jodłowo Górne]]
+tel. [[T|+48 000 412 770]] | [[E|m.sikora@example.com]]
+
+> 2 listopada 2026 o 16:52 [[P|Kamil Wiśniewski]] <[[E|kamil.wisniewski@example.com]]> napisał:
+>
+> Cześć [[P|Magda]],
+>
+> dziś rano był pan [[P|Kowal]] z firmy [[C|Hydro-Serwis Nowicki]]. [[P|Kowal]] mówi, że rury są w porządku, ale chce wymienić dwa zawory. To kosztuje 185 zł netto.
+> Rozmawiałem też z [[P|Joanną Czarnecką]]. [[P|Joanna]] woli jednak niebieskie płytki, nie zielone.
+> Czy to ten sam kierowca co ostatnio? Z [[P|Wiktorem]] dobrze się pracuje.
+>
+> Pozdrawiam, [[P|Kamil]]

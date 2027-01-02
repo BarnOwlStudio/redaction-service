@@ -1,0 +1,8 @@
+{
+  "practice en": {"people": 3, "companies": 0, "addresses": 1, "emails": 0, "phones": 0, "by mistake": 3},
+  "practice nl": {"people": 2, "companies": 7, "addresses": 1, "emails": 0, "phones": 0, "by mistake": 5},
+  "practice pl": {"people": 1, "companies": 2, "addresses": 1, "emails": 0, "phones": 0, "by mistake": 6},
+  "exam en": {"people": 6, "companies": 4, "addresses": 4, "emails": 0, "phones": 0, "by mistake": 0},
+  "exam nl": {"people": 4, "companies": 8, "addresses": 3, "emails": 0, "phones": 0, "by mistake": 7},
+  "exam pl": {"people": 3, "companies": 4, "addresses": 3, "emails": 0, "phones": 0, "by mistake": 0}
+}

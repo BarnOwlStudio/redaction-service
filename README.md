@@ -65,7 +65,28 @@ NER (Named Entity Recognition) is a language model that marks which words in a t
 
 ## Current standings
 
-How much personal data the service hides today: version 0.3.0 plus the address rule, measured on 2026-12-29.
+How much personal data the service hides today: version 1.0.3. There are two measurements, and something is only hidden if every word of it is hidden. A name that appears five times counts five times.
+
+### Our own documents
+
+Eighteen short invented documents, six per language. They are [in this repo](tests/documents/README.md), so you can repeat this with [one command](#the-score).
+
+| | Practice | Exam |
+|---|---|---|
+| People | 126 of 132 (**95%**) | 80 of 93 (**86%**) |
+| Companies | 28 of 37 (**76%**) | 17 of 33 (**52%**) |
+| Addresses | 44 of 47 (**94%**) | 20 of 30 (**67%**) |
+| Emails | 8 of 8 | 21 of 21 |
+| Phone numbers | 6 of 6 | 12 of 12 |
+| Words hidden by mistake | 14 | 7 |
+
+- **Practice** is a meeting, a form and a letter. We look at these documents when we make rules, so they score better than other texts.
+- **Exam** is emails, a quote and quick notes. We only look at the score, so this is the more honest number.
+- **Quick notes without capitals go wrong most often:** 19 of 30 people, 4 of 12 companies and 0 of 9 addresses are hidden there. In the emails and the quote it is 61 of 63, 13 of 21 and 20 of 21.
+- **Dutch companies are the weakest point:** 6 of 21 are hidden, in all documents together.
+- **It is a small test.** One or two names more or less say little.
+
+### Public council minutes
 
 | | English | Dutch | Polish | Total |
 |---|---|---|---|---|
@@ -76,7 +97,8 @@ How much personal data the service hides today: version 0.3.0 plus the address r
 | Phone numbers | not in the texts | 1 of 5 | not in the texts | **1 of 5** |
 
 - **Measured on:** 1 to 2 pages from each of 22 public council minutes (11 English, 4 Dutch, 7 Polish). They contain real people, so they are not in this repo. Most of the emails were added by us.
-- **How it counts:** something is only hidden if every word of it is hidden. A name that appears five times counts five times. Towns count as addresses, schools and clubs as companies.
+- **How it counts:** towns count as addresses, schools and clubs as companies.
+- **The same as in version 0.3.0 with the address rule:** the versions after that changed speed, memory and safety, not what is found.
 - **Not final:** the right answers were marked by hand and still have to be checked by a second person.
 - **Addresses were 70% before the address rule.** Still missed: names of houses and neighbourhoods ("Rose Cottage"), and a house number without its street ("my neighbour at number 29").
 - **Phone numbers are hardly tested here.** The four that were missed are Dutch local numbers without an area code.
@@ -171,6 +193,7 @@ Then Smart App Control is on. This part of Windows 11 blocks program files that 
 | `app/redaction/detectors/` | Find personal data in a text: one file per method (regex, addresses, NER, repeats of a found name) |
 | `app/redaction/detectors/addresses/` | What addresses look like: one file per country, and [how to add one](app/redaction/detectors/addresses/README.md) |
 | `tests/` | The tests |
+| `tests/score.py`, `tests/documents/` | The [score](#the-score): invented documents with the right answers, and the command that counts |
 | `docs/decisions.md` | What was decided and why. What still has to be built is in the [issues](https://github.com/BarnOwlStudio/redaction-service/issues) |
 
 Calls go one way: `main` → `redactor` → `detectors`. Nothing in `app/redaction/` imports from outside that folder, so the redaction does not depend on the API.
@@ -186,6 +209,22 @@ Without Docker, install `requirements-test.txt` instead of `requirements.txt`, a
 **After a change in one of the requirements files,** add `--build`, otherwise Docker keeps using the old libraries: `docker compose run --rm --build test`.
 
 Use only invented names, addresses and phone numbers in tests and examples.
+
+### The score
+
+Shows how much personal data the service hides in our own documents, and how many words it hides by mistake:
+
+```powershell
+docker compose run --rm test python -m tests.score
+```
+
+With `--details` you also see what goes wrong in the practice documents:
+
+```powershell
+docker compose run --rm test python -m tests.score --details
+```
+
+**A test fails if the score gets worse,** also on GitHub. What the marks in the documents mean, and how to add one, is in [`tests/documents/README.md`](tests/documents/README.md).
 
 ## Make a release
 
