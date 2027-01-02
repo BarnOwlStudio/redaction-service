@@ -1,0 +1,96 @@
+10-15 Client meeting: Renovation of the [[P|Brown]] family's semi-detached house in [[A|Little Hadworth]], kitchen, bathroom and attic conversion
+CLIENT MEETING PROTOCOL
+
+1. ATTENDANCE AND CONTEXT
+Date and place of the meeting: 14 and 15 October 2026, office of [[C|Juniper & Lane Interiors]].
+Participants: [[P|David Brown]] (Client), [[P|Sarah Brown]] (Client), [[P|Callum Featherstonehaugh]] (Architect, [[C|Juniper & Lane Interiors]]).
+Client contact: [[P|David Brown]], [[E|d.brown@example.com]], tel. [[T|07700 900412]].
+Address of the property: [[A|14 Jasmine Close, Little Hadworth, ZZ99 9ZZ]].
+
+2. NATURE OF THE PROJECT AND CURRENT STATE
+Location and type of building: Semi-detached house from 1978, two storeys plus an unused attic, at [[A|14 Jasmine Close]] in [[A|Little Hadworth]].
+Users: Mr and Mrs [[P|Brown]] and their daughter [[P|Poppy]] (12). [[P|Sarah]]'s mother, [[P|Philippa Ashcombe-Vane]], will stay with them for long periods, so a guest room with access to its own bathroom is needed. Both clients work from home two days a week.
+Current state:
+The windows were replaced last year; the clients do not want to touch them.
+The old kitchen has already been stripped out; the walls are bare.
+The attic is unheated and its floor is not insulated. The roof is covered with old corrugated sheets that may contain asbestos.
+The first-floor bathroom is original (1978); the clients complain about low water pressure upstairs.
+One contractor, [[C|Mason & Sons Builders Ltd]] (site manager [[P|Gary Mason]], tel. [[T|01632 960918]]), is responsible for the building works. The roof windows will be fitted by [[C|Mason & Sons]]' roofer, [[P|Kev]].
+The electrician is the clients' own, [[P|Robert Baker]], and the clients want to keep him.
+The garden is finished and is not part of the project.
+
+3. CLIENT'S VOICE: NEEDS AND AESTHETICS
+Style and preferences:
+Mr [[P|Brown]] said they want a warm interior: oak, warm white, a little dark green. "Nothing that looks like a hotel."
+Mrs [[P|Brown]] said she does not like high-gloss surfaces, because fingerprints show on them.
+The client said they do not want a smart home system: "Switches on the wall, that's it."
+The client said the kitchen is the heart of the house and they cook every day.
+Functionality:
+Priorities: the kitchen with the dining area, the first-floor bathroom, then the attic.
+Ground floor:
+The clients want to open the kitchen up to the dining room. It is not known whether the wall between them is load-bearing.
+The larder is to stay (unlike most clients), but smaller.
+A place for [[P|Poppy]] to do homework within sight of the kitchen.
+First floor:
+The bathroom is to be completely redone. The client wants underfloor heating in the bathroom.
+One bath is enough; a walk-in shower is a must.
+Attic:
+To become a guest room with a small shower room for Mrs [[P|Ashcombe-Vane]]. The stairs to the attic are steep; the client asks whether they can be made safer.
+A workspace for two people working from home, possibly also in the attic.
+Kitchen and appliances:
+Induction hob, two ovens, a large fridge. The client asks for help choosing appliances, but "not the most expensive ones".
+Installations:
+The client wants to improve the water pressure on the first floor.
+The client asks whether the old electrical installation (aluminium wiring) needs to be replaced.
+Concerns and worries:
+The client is worried about the asbestos on the roof and about [[P|Poppy]] being in the house during the works.
+The client is worried that the attic will be too cold in winter and too hot in summer.
+The client does not want the works to run over Christmas: "The kitchen has to work by Christmas."
+
+4. SCHEDULE AND FINANCES
+Site dates: [[C|Mason & Sons]] plan to pour the new screed in the kitchen at the beginning of November 2026; the positions of the sockets and pipes in the kitchen must be known before then.
+Budget and approach to finances:
+The client said the budget is "tight but realistic" and that the attic can wait until spring if necessary.
+Chosen package: "Full" package for the kitchen with the dining area and the bathroom (approx. 45 m²), "Technical" package for the attic (approx. 38 m²).
+Excluded areas: garden, garage.
+Prices: [No data].
+Discounts: [No data].
+Travel rates: [No data, whether agreed].
+
+5. ARCHITECT'S STATEMENTS AND RECOMMENDATIONS
+Kitchen: The architect proposed an L-shaped kitchen with a peninsula instead of an island, because the room is narrow. The larder stays, behind a sliding door.
+Wall: The architect recommended that a structural engineer, for example [[P|Imogen Pryce-Tolley]], whom the studio has worked with, check the wall between the kitchen and the dining room before any decision is made.
+Bathroom: The architect advised against water-based underfloor heating in the bathroom (the floor would have to be raised) and proposed an electric heating mat instead. The client agreed.
+Water pressure: The architect proposed checking the pressure at the main connection; possibly a small booster pump.
+Electrics: The architect recommended replacing the aluminium wiring at least in the kitchen and the bathroom; the full scope to be agreed with Mr [[P|Baker]].
+Attic: The architect recommended that the asbestos sheets be removed by a licensed company, such as [[C|ClearFibre Removals Ltd]], before any work in the attic, and proposed insulating the roof, not only the floor.
+Stairs: He proposed a handrail on both sides and non-slip treads.
+Lighting: The architect said the kitchen lighting "needs some thought".
+Commitments:
+Mr [[P|Featherstonehaugh]] promised to send the kitchen layout by Friday.
+Mr [[P|Featherstonehaugh]] promised to prepare the bathroom concept before his trip on the 3rd [month not given].
+Supervision:
+[No data, whether paid design supervision was agreed].
+
+6. NEXT STEPS AND ACCEPTANCE RULE
+Task list for [[P|Callum Featherstonehaugh]]:
+Send the kitchen layout to the clients.
+Send the clients the contact details of [[P|Imogen Pryce-Tolley]].
+Prepare the bathroom concept.
+Prepare a quote according to the package split.
+Once the client confirms, prepare the contract and the first invoice.
+Task/material list to be delivered by the Client:
+Send photos of the attic and the roof to [[E|c.featherstonehaugh@example.com]] ("tonight").
+Pass on the contact details of [[C|Mason & Sons]] and [[P|Robert Baker]].
+Decide by next Tuesday whether the attic is done now or in spring.
+Choose the kitchen worktop from the three samples.
+Acceptance status: [No data, whether the 7-day silent acceptance rule was discussed and accepted].
+
+7. KEY QUOTES
+"The kitchen has to work by Christmas. The rest can be covered in dust, I don't mind."
+"Somebody should check whether the chimney still works before we close up the attic."
+"[[P|Bob]] has done everything in this house for twenty years, we're not changing electricians."
+"[[P|Gary]] said the screed will be at the start of November, but with him you never know."
+"Switches on the wall, that's it. No apps."
+"If the wall can come down, great. If not, we'll live with it."
+"Can we see those worktop samples in daylight? The lights in the shop lie."

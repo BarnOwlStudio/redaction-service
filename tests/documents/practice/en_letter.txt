@@ -1,0 +1,21 @@
+[[P|Margaret Ellwood]]
+[[A|27a Thornbury Road]]
+[[A|Castlebridge]]
+[[A|ZZ99 3VZ]]
+
+[[C|Harcombe Lettings Ltd]]
+[[A|Unit 4, Mill Lane]]
+[[A|Castlebridge ZZ99 4QT]]
+
+3 November 2026
+
+Dear Mr [[P|Okonkwo]],
+
+I am writing about the damp in my flat at [[A|27a Thornbury Road]]. I first reported it to [[P|Tracey]] in your office on 12 May 2026 and again on 4 August. Your contractor, [[C|Pellworth Damp Proofing]], came once and never returned.
+My neighbour [[P|Dev Chaudhary]] at number [[A|29]] has the same problem. His wife [[P|Anjali]] has asthma, and their doctor at [[C|Rosehill Surgery]] has written a letter about it.
+The rent is 850 pounds a month and I have paid it on time since 2019. Order 48213 from the builder says the work would take 3 days.
+[[P|Tracey]] told me that [[C|Harcombe]] would refund 120 pounds. I have not received it. Please reply to [[E|m.ellwood@example.com]] or call [[T|01632 960441]].
+If I do not hear from you by 20 November 2026, I will contact [[C|Castlebridge Borough Council]].
+
+Yours sincerely,
+[[P|Margaret Ellwood]]

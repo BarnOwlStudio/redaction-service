@@ -1,0 +1,38 @@
+OFFERTE 2026-0381
+Datum: 9 november 2026
+Geldig tot: 9 december 2026
+
+[[C|Dakdekkersbedrijf Groeneveld]]
+[[A|Oude Zuivelweg 3]]
+[[A|1234 SS Molenhorst]]
+Tel.: [[T|06 00 91 81 54]]
+E-mail: [[E|offertes@example.com]]
+
+Klant:
+Mevr. dr. [[P|H. Jonker]]
+[[A|Beukenlaan 23]]
+[[A|1234SS Molenhorst]]
+
+Reparatie van het garagedak
+
+Omschrijving                     Aantal   Prijs       Totaal
+Oude dakbedekking verwijderen    28 m²    € 14,50     € 406,00
+Isolatieplaten, 100 mm           28 m²    € 31,00     € 868,00
+Rubberen dakbedekking, zwart     28 m²    € 42,00   € 1.176,00
+Steiger, één week                1        € 390,00    € 390,00
+Subtotaal                                           € 2.840,00
+Btw 21%                                               € 596,40
+Totaal                                              € 3.436,40
+
+Opmerkingen
+1. [[P|Ivo Groeneveld]] heeft het dak op 4 november 2026 bekeken. Twee balken zijn vochtig en moeten misschien vervangen worden.
+2. De steiger komt van [[C|Topzicht Steigerbouw]]. Zij hebben ruimte nodig voor een vrachtwagen in de [[A|Beukenlaan]].
+3. De heer [[P|Jonker]] wil de dakgoot laten zoals hij is.
+4. [[C|Polar Folies]] geeft 10 jaar garantie op het materiaal.
+5. Bij droog weer kunnen we in week 48 beginnen.
+
+Betaling: 30% vooraf, de rest binnen 14 dagen na oplevering. Vermeld nummer 0381.
+Vragen? Vraag naar [[P|Lotte]] of [[P|Ivo]].
+
+Voor akkoord:
+[[P|H. Jonker]]

@@ -1,0 +1,38 @@
+OFERTA 2026/0381
+Data: 9 listopada 2026 r.
+Ważna do: 9 grudnia 2026 r.
+
+[[C|Dekarstwo Zieliński s.c.]]
+ul. [[A|Mleczarska 3]]
+[[A|05-997 Olchowa Dolna]]
+Tel.: [[T|000 918 154]]
+E-mail: [[E|oferty@example.com]]
+
+Klient:
+Pani dr [[P|Helena Jabłońska]]
+ul. [[A|Bukowa 23]]
+[[A|05-997 Olchowa Dolna]]
+
+Naprawa dachu garażu
+
+Opis                             Ilość    Cena        Razem
+Usunięcie starej papy            28 m²    62,00 zł    1 736,00 zł
+Płyty izolacyjne, 100 mm         28 m²    130,00 zł   3 640,00 zł
+Membrana gumowa, czarna          28 m²    175,00 zł   4 900,00 zł
+Rusztowanie, jeden tydzień       1        1 600,00 zł 1 600,00 zł
+Razem netto                                           11 876,00 zł
+VAT 8%                                                950,08 zł
+Razem brutto                                          12 826,08 zł
+
+Uwagi
+1. [[P|Igor Zieliński]] obejrzał dach 4 listopada 2026 r. Dwie belki są wilgotne i być może trzeba je wymienić.
+2. Rusztowanie dostarczy firma [[C|Szczyt Rusztowania]]. Potrzebują miejsca dla ciężarówki na ul. [[A|Bukowej]].
+3. Pan [[P|Jabłoński]] prosił, żeby nie ruszać rynny.
+4. [[C|Folie Polar]] daje 10 lat gwarancji na materiał.
+5. Przy suchej pogodzie możemy zacząć w 48. tygodniu.
+
+Płatność: 30% z góry, reszta w ciągu 14 dni po zakończeniu prac. Proszę podać numer 0381.
+Pytania? Proszę pytać o panią [[P|Łucję]] lub pana [[P|Igora]].
+
+Akceptuję ofertę:
+[[P|H. Jabłońska]]

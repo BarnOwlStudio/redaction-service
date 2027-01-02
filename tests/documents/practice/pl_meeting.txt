@@ -1,0 +1,96 @@
+10-15 Spotkanie z klientem: Remont domu Państwa [[P|Wróblewiczów]] w zabudowie bliźniaczej w [[A|Zielonogaju]], kuchnia, łazienka i adaptacja poddasza
+PROTOKÓŁ SPOTKANIA Z KLIENTEM
+
+1. UCZESTNICTWO I KONTEKST
+Data i lokalizacja spotkania: 14 i 15 października 2026, siedziba biura [[C|Studio Kaliope Wnętrza]].
+Uczestnicy: [[P|Tomasz Wróblewicz]] (Klient), [[P|Agnieszka Wróblewicz]] (Klientka), [[P|Jarosław Pietrasik]] (Architekt, [[C|Studio Kaliope Wnętrza]]).
+Kontakt do klienta: [[P|Tomasz Wróblewicz]], [[E|t.wroblewicz@example.com]], tel. [[T|+48 000 412 377]].
+Adres inwestycji: [[A|ul. Jaśminowa 14, 43-999 Zielonogaj]].
+
+2. CHARAKTER INWESTYCJI I STAN OBECNY
+Lokalizacja i typ obiektu: Dom w zabudowie bliźniaczej z 1978 roku, dwie kondygnacje oraz nieużytkowe poddasze, przy [[A|ul. Jaśminowej 14]] w [[A|Zielonogaju]].
+Użytkownicy: Państwo [[P|Wróblewiczowie]] oraz ich córka [[P|Zosia]] (12 lat). Mama Pani [[P|Agnieszki]], Pani [[P|Halina Krępska]], będzie u nich przebywać przez dłuższe okresy, dlatego potrzebny jest pokój gościnny z dostępem do własnej łazienki. Oboje klienci pracują z domu dwa dni w tygodniu.
+Obecny stan:
+Okna zostały wymienione w zeszłym roku; klienci nie chcą ich ruszać.
+Stara kuchnia została już rozebrana; ściany są gołe.
+Poddasze jest nieogrzewane, a jego podłoga nie jest ocieplona. Dach pokryty jest starymi płytami falistymi, które mogą zawierać azbest.
+Łazienka na piętrze jest oryginalna (1978); klienci skarżą się na niskie ciśnienie wody na piętrze.
+Za prace budowlane odpowiada jedna firma wykonawcza [[C|Wilk-Bud Sp. z o.o.]] (kierownik Pan [[P|Krzysztof Wilk]], tel. [[T|000 918 264]]). Okna dachowe zamontuje dekarz z [[C|Wilk-Budu]], Pan [[P|Leszek]].
+Elektryk to zaufany fachowiec klientów, Pan [[P|Ryszard Kowalczyk]], i klienci chcą przy nim zostać.
+Ogród jest skończony i nie wchodzi w zakres projektu.
+
+3. GŁOS KLIENTA: POTRZEBY I ESTETYKA
+Styl i preferencje:
+Pan [[P|Tomasz]] zadeklarował, że chcą ciepłego wnętrza: dąb, ciepła biel, trochę ciemnej zieleni. „Nic, co wygląda jak hotel."
+Pani [[P|Agnieszka]] zadeklarowała, że nie lubi powierzchni na wysoki połysk, bo widać na nich odciski palców.
+Klient zadeklarował, że nie chce systemu inteligentnego domu: „Włączniki na ścianie i tyle."
+Klient zadeklarował, że kuchnia jest sercem domu i gotują codziennie.
+Funkcjonalność:
+Priorytety: kuchnia z jadalnią, łazienka na piętrze, potem poddasze.
+Parter (dół):
+Klienci chcą otworzyć kuchnię na jadalnię. Nie wiadomo, czy ściana między nimi jest nośna.
+Spiżarnia ma zostać (inaczej niż u większości klientów), ale mniejsza.
+Miejsce do odrabiania lekcji dla [[P|Zosi]] w zasięgu wzroku z kuchni.
+Piętro (góra):
+Łazienka do całkowitego remontu. Klient chce ogrzewania podłogowego w łazience.
+Jedna wanna wystarczy; prysznic typu walk-in jest koniecznością.
+Poddasze:
+Ma powstać pokój gościnny z małą łazienką z prysznicem dla Pani [[P|Haliny]]. Schody na poddasze są strome; klient pyta, czy da się je zrobić bezpieczniejszymi.
+Miejsce do pracy dla dwóch osób pracujących z domu, ewentualnie również na poddaszu.
+Kuchnia i AGD:
+Płyta indukcyjna, dwa piekarniki, duża lodówka. Klient prosi o pomoc w doborze AGD, ale „nie najdroższego".
+Instalacje:
+Klient chce poprawić ciśnienie wody na piętrze.
+Klient pyta, czy stara instalacja elektryczna (przewody aluminiowe) wymaga wymiany.
+Obawy i lęki:
+Klient obawia się azbestu na dachu oraz tego, że [[P|Zosia]] będzie w domu w trakcie prac.
+Klient obawia się, że na poddaszu będzie za zimno zimą i za gorąco latem.
+Klient nie chce, żeby prace trwały przez Boże Narodzenie: „Kuchnia ma działać na święta."
+
+4. HARMONOGRAM I FINANSE
+Terminy na budowie: [[C|Wilk-Bud]] planuje wylać nową wylewkę w kuchni na początku listopada 2026; przed tym muszą być znane położenia gniazdek i rur w kuchni.
+Budżet i podejście do finansów:
+Klient zadeklarował, że budżet jest „napięty, ale realny" i że poddasze może w razie potrzeby poczekać do wiosny.
+Wybrany pakiet: pakiet „Pełny" dla kuchni z jadalnią i łazienki (ok. 45 m²), pakiet „Techniczny" dla poddasza (ok. 38 m²).
+Wyłączone powierzchnie: ogród, garaż.
+Ceny: [Brak danych].
+Rabaty: [Brak danych].
+Stawki za dojazd: [Brak danych, czy ustalono].
+
+5. DEKLARACJE I REKOMENDACJE ARCHITEKTA
+Kuchnia: Architekt zaproponował kuchnię w kształcie litery L z półwyspem zamiast wyspy, ponieważ pomieszczenie jest wąskie. Spiżarnia zostaje, za drzwiami przesuwnymi.
+Ściana: Architekt zarekomendował, aby przed podjęciem decyzji konstruktor, np. Pani [[P|Anna Nowak]], z którą biuro współpracuje, sprawdził ścianę między kuchnią a jadalnią.
+Łazienka: Architekt odradził wodne ogrzewanie podłogowe w łazience (trzeba by podnieść posadzkę) i zaproponował w zamian elektryczną matę grzewczą. Klient się zgodził.
+Ciśnienie wody: Architekt zaproponował sprawdzenie ciśnienia na przyłączu głównym; ewentualnie mała pompa podnosząca ciśnienie.
+Elektryka: Architekt zarekomendował wymianę przewodów aluminiowych co najmniej w kuchni i łazience; pełny zakres do ustalenia z Panem [[P|Kowalczykiem]].
+Poddasze: Architekt zarekomendował, aby płyty azbestowe usunęła firma z uprawnieniami, np. [[C|EkoAzbest Usługi]], przed jakimikolwiek pracami na poddaszu, oraz zaproponował ocieplenie dachu, a nie tylko podłogi.
+Schody: Zaproponował poręcz po obu stronach i antypoślizgowe stopnie.
+Oświetlenie: Architekt stwierdził, że oświetlenie w kuchni „wymaga przemyślenia".
+Zobowiązania terminowe:
+Pan [[P|Pietrasik]] obiecał wysłać układ kuchni do piątku.
+Pan [[P|Pietrasik]] obiecał przygotować koncepcję łazienki przed swoim wyjazdem 3. [miesiąc nie podany].
+Uwagi dotyczące nadzoru:
+[Brak danych, czy ustalono płatny nadzór autorski].
+
+6. NASTĘPNE KROKI I ZASADA AKCEPTACJI
+Lista zadań dla Pana [[P|Pietrasika]]:
+Wysłać klientom układ kuchni.
+Przesłać klientom kontakt do Pani [[P|Anny Nowak]].
+Przygotować koncepcję łazienki.
+Przygotować wycenę zgodną z podziałem na pakiety.
+Po otrzymaniu potwierdzenia od klienta przygotować umowę i fakturę wprowadzającą.
+Lista zadań/materiałów do dostarczenia przez Klienta:
+Przesłać zdjęcia poddasza i dachu na adres [[E|j.pietrasik@example.com]] („dziś wieczorem").
+Przekazać kontakt do [[C|Wilk-Budu]] i do Pana [[P|Ryszarda]].
+Zdecydować do przyszłego wtorku, czy poddasze robimy teraz, czy na wiosnę.
+Wybrać blat kuchenny spośród trzech próbek.
+Status akceptacji: [Brak danych, czy zasada 7 dni milczącej zgody została omówiona i przyjęta].
+
+7. KLUCZOWE CYTATY
+„Kuchnia ma działać na święta. Reszta może być w pyle, nie przeszkadza mi to."
+„Ktoś powinien sprawdzić, czy komin jest jeszcze sprawny, zanim zamkniemy poddasze."
+„[[P|Rysiek]] robi wszystko w tym domu od dwudziestu lat, nie zmieniamy elektryka."
+„[[P|Krzysiek]] mówił, że wylewka będzie na początku listopada, ale u niego to różnie bywa."
+„Włączniki na ścianie i tyle. Żadnych aplikacji."
+„Jak ściana może zejść, to super. Jak nie, to trudno, przeżyjemy."
+„Możemy zobaczyć te próbki blatu w świetle dziennym? Światło w sklepie kłamie."

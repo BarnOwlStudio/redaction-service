@@ -1,0 +1,38 @@
+QUOTE Q-2026-0381
+Date: 9 November 2026
+Valid until: 9 December 2026
+
+[[C|Greenaway Roofing Ltd]]
+[[A|The Old Dairy, 3 Creamery Road]]
+[[A|Oldermarsh ZZ99 1PL]]
+Tel: [[T|01632 960154]]
+Email: [[E|quotes@example.com]]
+
+Customer:
+Dr [[P|Helen Park]]
+[[A|23 Beech Avenue]]
+[[A|Oldermarsh ZZ99 1DN]]
+
+Repair of the garage roof
+
+Description                      Qty      Price       Total
+Remove old roofing felt          28 m²    £14.50      £406.00
+Insulation boards, 100 mm        28 m²    £31.00      £868.00
+Rubber membrane, black           28 m²    £42.00    £1,176.00
+Scaffolding, one week            1        £390.00     £390.00
+Subtotal                                            £2,840.00
+VAT 20%                                               £568.00
+Total                                               £3,408.00
+
+Notes
+1. [[P|Ian Greenaway]] inspected the roof on 4 November 2026. Two beams are damp and may have to be replaced.
+2. The scaffolding comes from [[C|Summit Access]]. They need room for a lorry in [[A|Beech Avenue]].
+3. Mr [[P|Park]] asked us to leave the gutter as it is.
+4. [[C|Polar Membranes]] gives a guarantee of 10 years on the material.
+5. We can start in week 48 if the weather is dry.
+
+Payment: 30% in advance, the rest within 14 days after the work is finished. Please mention number 0381.
+Questions? Ask for [[P|Lucy]] or [[P|Ian]].
+
+Signed for approval:
+[[P|H. Park]]

@@ -1,0 +1,20 @@
+INCIDENT REPORT
+Date: 14/09/2026
+Reported by: [[P|HOLLOWAY, Simon]]
+Department: Warehouse
+Location: [[C|Brackley Foods plc]], [[A|112-114 Station Road]], [[A|Dunmere]], [[A|ZZ99 7AB]]
+Injured person: [[P|Aleksandra Zielinska]]
+Home address: [[A|Flat 3, 8 Orchard Court]], [[A|Dunmere]]
+Phone: [[T|07700 900733]]
+Next of kin: [[P|Piotr Zielinski]] (husband)
+
+What happened
+Ms [[P|Zielinska]] was stacking pallets in aisle 14 when a box of 12 kg fell from the second shelf. [[P|Si]] gave first aid. The forklift, driven by [[P|Marcus Hale]], was not involved.
+[[P|Hale]] said the shelf had been loose since Monday. [[P|Zielinska]] was taken to [[C|St Brannock's Hospital]] at 15:40.
+The shelf was installed by [[C|Northway Racking]] in 2021.
+
+Actions
+- [[P|Holloway]]: order 6 new brackets, cost 45.00 each
+- [[P|Hale]]: check aisles 10 to 16
+- [[P|Priya]] (HR): call [[P|Piotr]]
+Signed: [[P|S. HOLLOWAY]]

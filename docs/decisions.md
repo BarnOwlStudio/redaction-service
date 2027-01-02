@@ -2,7 +2,7 @@
 
 What was decided and why. How to use the service is in the [README](../README.md), and what still has to be built is in the [GitHub issues](https://github.com/BarnOwlStudio/redaction-service/issues).
 
-**Last updated:** 2026-12-31
+**Last updated:** 2027-01-02
 
 ## 1. One service does all the redacting
 
@@ -84,7 +84,15 @@ Two detectors, and anything either one finds is hidden:
   - **One placeholder for a whole address,** also over several lines, so a caller puts it back in one piece. "Manchester, Leeds" stays two.
   - **Dates and times stay readable:** a year, a month or "uur" after a street is not a house number. Checked for every day of a year, in three languages.
   - **Measured on 22 public council minutes (2026-12-29):** 162 of 182 addresses hidden, it was 128. No extra words hidden by mistake. We looked at these documents while making the rule, so on others it can do worse.
-- **Known gaps,** on our two invented meeting notes: 37 of 37 names hidden in English, 34 of 37 in Polish. Some company names and Polish names with another ending are missed. More scores are in the README.
+- **Known gaps:** companies, above all Dutch ones, text without capitals, and Polish names with another ending. The scores are in the README.
+
+**Every change is measured on eighteen invented documents** (`tests/score.py`, 2027-01-02). Without a score we can't see whether a rule helps.
+
+- **Practice and exam:** we make rules while looking at the practice documents, and only look at the score of the exam. The nine exam documents were written before we made a rule for them. They score clearly lower (companies 52% instead of 76%), so a score on practice documents alone would look too good.
+- **The right answers are marked in the text,** as `[[P|Gary Mason]]`. A separate list with line numbers is wrong as soon as someone changes a line.
+- **A test fails if something gets worse,** per language and per kind. One total would hide that Dutch gets worse while English gets better. It's sometimes worth it anyway: then change `recorded.json`, and say why in the pull request.
+- **If it gets better, the test doesn't fail.** The command says which numbers can be lowered. Forgetting that means that we don't notice when it gets worse again.
+- **No training of our own model for now.** That takes hundreds to thousands of marked examples per language. Rules for what is often missed come first.
 
 **One group at a time, and nothing is remembered** (measured on 2026-12-29 and 2026-12-31):
 
@@ -135,4 +143,4 @@ There is no login, so it runs on a private network only. Each project runs its *
 
 ## 8. To do
 
-What still has to be built is in the [GitHub issues](https://github.com/BarnOwlStudio/redaction-service/issues). Start with #10, the score check.
+What still has to be built is in the [GitHub issues](https://github.com/BarnOwlStudio/redaction-service/issues). Check every change with the score (see the README).

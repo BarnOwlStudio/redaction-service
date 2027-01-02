@@ -1,0 +1,20 @@
+[[P|Barbara Szczepańska]]
+ul. [[A|Lipowa 7/12]]
+[[A|05-998 Brzezinki Nowe]]
+
+[[C|Zakład Usług Wodnych Kropla S.A.]]
+al. [[A|Niepodległości 118]]
+[[A|05-998 Brzezinki Nowe]]
+
+3 listopada 2026 r.
+
+Szanowny Panie Dyrektorze,
+
+piszę w sprawie rachunku za wodę dla mieszkania przy ul. [[A|Lipowej 7/12]]. W maju 2026 rozmawiałam z Panem [[P|Marcinem Gołębiem]], który obiecał sprawdzić licznik. Potem dzwoniłam do Pani [[P|Doroty]] z biura obsługi, ale nikt nie przyjechał.
+Mój sąsiad [[P|Edward Maj]] spod numeru [[A|14]] ma ten sam problem. Jego żona, [[P|Teresa]], prosiła o pomoc spółdzielnię [[C|Nasz Dom]].
+Rachunek wynosi 1250 zł, a zużycie 45 m³. Zamówienie nr 48213 z 12.05.2026 dotyczyło wymiany licznika.
+Pan [[P|Gołąb]] mówił, że [[C|Kropla]] zwróci mi 300 zł. Proszę o odpowiedź na adres [[E|b.szczepanska@example.com]].
+Z [[P|Majem]] i jego żoną złożymy skargę do 20.11.2026.
+
+Z poważaniem
+[[P|Barbara Szczepańska]]

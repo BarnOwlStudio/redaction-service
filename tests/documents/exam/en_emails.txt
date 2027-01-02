@@ -1,0 +1,28 @@
+From: [[P|Nadia Rahman]] <[[E|nadia.rahman@example.com]]>
+To: [[P|Tom Fletcher]] <[[E|t.fletcher@example.com]]>
+Cc: [[E|orders@example.com]]
+Sent: Tuesday 3 November 2026 09:14
+Subject: Re: Worktop delivery, order 77120
+
+Hi [[P|Tom]],
+
+Thanks for your call yesterday. [[C|Bluestone Worktops]] can deliver on Thursday 12 November, between 8.30am and 1pm. The driver is called [[P|Winston]], you can reach him on [[T|07700 900256]].
+The address is still [[A|6 Kiln Lane, Easterbeck, ZZ99 5TG]], right? Mrs [[P|Abernathy]] told me that the gate is narrow, so they will bring a small van.
+Could you ask [[P|Grace]] to send the invoice to [[C|Abernathy & Co]]? They need it before the end of the month.
+
+Kind regards,
+
+[[P|Nadia Rahman]]
+Project Manager | [[C|Larkfield Interiors Ltd]]
+[[A|Unit 12, Foundry Yard, Easterbeck ZZ99 5QA]]
+T [[T|01632 960377]] | [[E|nadia.rahman@example.com]]
+
+> On 2 Nov 2026, at 16:52, [[P|Tom Fletcher]] <[[E|t.fletcher@example.com]]> wrote:
+>
+> Hi [[P|Nadia]],
+>
+> Mr [[P|Cook]] from [[C|Hartley Plumbing]] was here this morning. [[P|Cook]] says the pipes are fine, but he wants to replace two valves. That would cost £185 plus VAT.
+> I also spoke to [[P|Joy Abernathy]]. [[P|Joy]] wants the blue tiles after all, not the green ones.
+> Is [[P|Winston]] the same driver as last time? He was great.
+>
+> Cheers, [[P|Tom]]
